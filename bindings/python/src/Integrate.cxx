@@ -22,6 +22,7 @@
 #include "MGIS/Behaviour/MaterialDataManager.hxx"
 #include "MGIS/Behaviour/Integrate.hxx"
 #include "MGIS/Python/NumPySupport.hxx"
+#include "MGIS/Python/BehaviourDataView.hxx"
 
 void declareIntegrate(pybind11::module_&);
 
@@ -75,18 +76,43 @@ static int integrateDebugBehaviourData1(mgis::behaviour::BehaviourData& d,
   return s;
 }  // end of integrateDebugBehaviourData
 
+/*!
+ * \brief check the layout of the behaviour data held by a view
+ * \param[in] v: view
+ * \param[in] b: behaviour
+ */
+static void checkBehaviourDataLayout(const mgis::python::BehaviourDataView& v,
+                                     const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(v.data.cast<const mgis::behaviour::BehaviourData&>(),
+                           b);
+}  // end of checkBehaviourDataLayout
+
+static int integrateBehaviourDataView(mgis::python::BehaviourDataView& v,
+                                      const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(v, b);
+  return mgis::behaviour::integrate(v, b);
+}  // end of integrateBehaviourDataView
+
+static int integrateDebugBehaviourDataView(
+    mgis::python::BehaviourDataView& v, const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(v, b);
+  return mgis::behaviour::integrate_debug(v, b);
+}  // end of integrateDebugBehaviourDataView
+
 static int BehaviourDataView_executeInitializeFunction(
-    mgis::behaviour::BehaviourDataView& v,
+    mgis::python::BehaviourDataView& v,
     const mgis::behaviour::Behaviour& b,
     const std::string& n) {
+  checkBehaviourDataLayout(v, b);
   return mgis::behaviour::executeInitializeFunction(v, b, n);
 }
 
 static int BehaviourDataView_executeInitializeFunction2(
-    mgis::behaviour::BehaviourDataView& v,
+    mgis::python::BehaviourDataView& v,
     const mgis::behaviour::Behaviour& b,
     const std::string& n,
     pybind11::object i) {
+  checkBehaviourDataLayout(v, b);
   // the converted array must outlive the span
   const auto a = pybind11::array_t<double>(i);
   const auto inputs = mgis::python::mgis_convert_to_span(a);
@@ -154,9 +180,10 @@ MaterialDataManager_executeInitializeFunction5(
 
 static int BehaviourDataView_executePostProcessing(
     pybind11::object o,
-    mgis::behaviour::BehaviourDataView& v,
+    mgis::python::BehaviourDataView& v,
     const mgis::behaviour::Behaviour& b,
     const std::string& n) {
+  checkBehaviourDataLayout(v, b);
   const auto output = mgis::python::mgis_convert_to_mutable_span(o);
   return mgis::behaviour::executePostProcessing(output, v, b, n);
 }
@@ -290,7 +317,6 @@ void declareIntegrate(pybind11::module_& m) {
   m.def("executeInitializeFunction",
         MaterialDataManager_executeInitializeFunction5);
 
-  int (*integrate_ptr1)(BehaviourDataView&, const Behaviour&) = integrate;
   int (*integrate_ptr2)(MaterialDataManager&, const IntegrationType,
                         const mgis::real, const mgis::size_type,
                         const mgis::size_type) = integrate;
@@ -303,8 +329,6 @@ void declareIntegrate(pybind11::module_& m) {
   MultiThreadedBehaviourIntegrationResult (*integrate_ptr5)(
       mgis::ThreadPool&, MaterialDataManager&,
       const BehaviourIntegrationOptions&, const mgis::real) = integrate;
-  int (*integrate_debug_ptr1)(BehaviourDataView&, const Behaviour&) =
-      integrate_debug;
   int (*integrate_debug_ptr2)(MaterialDataManager&, const IntegrationType,
                               const mgis::real, const mgis::size_type,
                               const mgis::size_type) = integrate_debug;
@@ -320,13 +344,13 @@ void declareIntegrate(pybind11::module_& m) {
       const BehaviourIntegrationOptions&, const mgis::real) = integrate_debug;
 
   m.def("integrate", &integrateBehaviourData1);
-  m.def("integrate", integrate_ptr1);
+  m.def("integrate", &integrateBehaviourDataView);
   m.def("integrate", integrate_ptr2);
   m.def("integrate", integrate_ptr3);
   m.def("integrate", integrate_ptr4);
   m.def("integrate", integrate_ptr5);
   m.def("integrate_debug", &integrateDebugBehaviourData1);
-  m.def("integrate_debug", integrate_debug_ptr1);
+  m.def("integrate_debug", &integrateDebugBehaviourDataView);
   m.def("integrate_debug", integrate_debug_ptr2);
   m.def("integrate_debug", integrate_debug_ptr3);
   m.def("integrate_debug", integrate_debug_ptr4);
