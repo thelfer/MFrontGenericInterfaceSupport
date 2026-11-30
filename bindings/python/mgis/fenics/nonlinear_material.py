@@ -162,6 +162,10 @@ class MFrontNonlinearMaterial:
         """
         if name in self.parameters:
             return self.parameters[name]
+        if name in self.behaviour.iparams:
+            return self.behaviour.getIntegerParameterDefaultValue(name)
+        if name in self.behaviour.usparams:
+            return self.behaviour.getUnsignedShortParameterDefaultValue(name)
         return self.behaviour.getParameterDefaultValue(name)
 
     def get_parameter_names(self):
