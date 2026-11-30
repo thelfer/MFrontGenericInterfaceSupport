@@ -23,6 +23,8 @@ class ArgumentsCheckTest(unittest.TestCase):
         gurson = self.__load('Gurson')
         self.assertRaises(RuntimeError, mgis_bv.integrate, d, gurson)
         self.assertRaises(RuntimeError, mgis_bv.integrate_debug, d, gurson)
+        v = mgis_bv.make_view(d)
+        self.assertRaises(RuntimeError, mgis_bv.integrate, v, gurson)
         # same behaviour, another modelling hypothesis
         d = mgis_bv.BehaviourData(
             self.__load('Norton', mgis_bv.Hypothesis.PlaneStrain))
@@ -57,6 +59,44 @@ class ArgumentsCheckTest(unittest.TestCase):
         i.bindTangentOperator(K)
         m = mgis_bv.MaterialDataManager(b, n, i)
         self.assertRaises(BufferError, K.extend, extra)
+
+    def test_external_array_released(self):
+        b = self.__load('Norton')
+        n = 4
+        extra = [0.] * 1000
+        # an array bound twice, or replaced, is not kept
+        i = mgis_bv.MaterialStateManagerInitializer()
+        g = array.array('d', [0.] * (n * 6))
+        i.bindGradients(g)
+        i.bindGradients(array.array('d', [0.] * (n * 6)))
+        g.extend(extra)
+        m = mgis_bv.MaterialDataManager(b, n)
+        K = array.array('d', [0.] * (n * m.K_stride))
+        m.useExternalArrayOfTangentOperatorBlocks(K)
+        self.assertRaises(BufferError, K.extend, extra)
+        m.releaseArrayOfTangentOperatorBlocks()
+        K.extend(extra)
+
+    def test_arrays_of_a_state_manager(self):
+        b = self.__load('Norton')
+        n = 4
+        s = mgis_bv.MaterialStateManager(b, n)
+        self.assertFalse(s.isExternalStateVariableDefined('Temperature'))
+        # without storage mode, the values are copied
+        mgis_bv.setExternalStateVariable(s, 'Temperature',
+                                         numpy.full(n, 293.15))
+        self.assertFalse(s.isExternalStateVariableUniform('Temperature'))
+        s.unsetExternalStateVariable('Temperature')
+        self.assertFalse(s.isExternalStateVariableDefined('Temperature'))
+        # unaligned array
+        a = numpy.frombuffer(bytearray(8 * n + 1), dtype=numpy.float64,
+                             offset=1)
+        self.assertRaises(
+            RuntimeError, mgis_bv.setExternalStateVariable, s, 'Temperature',
+            a, mgis_bv.MaterialStateManagerStorageMode.ExternalStorage)
+        # the size of the arrays would overflow
+        self.assertRaises(RuntimeError, mgis_bv.MaterialStateManager, b,
+                          2**64 // 6 + 1)
 
     def test_scalars_of_a_state(self):
         d = mgis_bv.BehaviourData(self.__load('Norton'))
