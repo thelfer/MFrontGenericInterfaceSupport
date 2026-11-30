@@ -70,10 +70,8 @@ class MFrontNonlinearMaterial:
         # Loading the behaviour
         try:
             self.load_behaviour()
-        except:
-            cwd = os.getcwd()
-            install_path = "/".join(path.split("/")[:-2]) + "/"
-            os.chdir(install_path)
+        except RuntimeError:
+            install_path = os.path.dirname(os.path.dirname(path)) or "."
             print("Behaviour '{}' has not been found in '{}'.".format(
                 self.name, self.path))
             print("Attempting to compile '{}.mfront' in '{}'...".format(
@@ -81,8 +79,7 @@ class MFrontNonlinearMaterial:
             subprocess.run([
                 "mfront", "--obuild", "--interface=generic",
                 self.name + ".mfront"
-            ])
-            os.chdir(cwd)
+            ], cwd=install_path, check=True)
             self.load_behaviour()
         self.parameters = {}
         self.update_parameters(parameters)
@@ -108,7 +105,12 @@ class MFrontNonlinearMaterial:
 
     def update_parameters(self, parameters):
         for (key, value) in parameters.items():
-            self.behaviour.setParameter(key, value)
+            if key in self.behaviour.iparams:
+                self.behaviour.setIntegerParameter(key, value)
+            elif key in self.behaviour.usparams:
+                self.behaviour.setUnsignedShortParameter(key, value)
+            else:
+                self.behaviour.setParameter(key, value)
             self.parameters[key] = value
 
     def update_material_properties(self,

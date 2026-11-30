@@ -534,15 +534,20 @@ class AbstractNonlinearProblem:
             self.quadrature_degree, self.mesh,
             self.state_variables["external"])
         # integrate the behaviour
-        status = mgis_bv.integrate(
+        options = mgis_bv.BehaviourIntegrationOptions()
+        options.integration_type = self.integration_type
+        result = mgis_bv.integrate(
             self.material.data_manager,
-            self.integration_type,
+            options,
             self.dt,
             0,
             self.material.data_manager.n,
         )
-        if status == -1:
-            raise RuntimeError("behaviour integration failed")
+        if result.exit_status == -1:
+            message = "behaviour integration failed"
+            if result.error_message:
+                message += ": " + result.error_message
+            raise RuntimeError(message)
         # getting the stress and consistent tangent operator back to
         # the FEniCS world.
         self.update_fluxes()
