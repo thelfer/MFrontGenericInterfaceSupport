@@ -12,11 +12,41 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
+#include <iterator>
+#include <algorithm>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include "MGIS/Raise.hxx"
 #include "MGIS/MaterialProperty/MaterialProperty.hxx"
 
 void declareMaterialProperty(pybind11::module_&);
+
+/*!
+ * \return the value of a material property
+ * \param[in] mp: material property
+ * \param[in] args: values of the inputs
+ */
+static mgis::real MaterialProperty_call(
+    const mgis::material_property::MaterialProperty& mp,
+    const std::vector<mgis::real>& args) {
+  if (mp.fct == nullptr) {
+    mgis::raise("the material property '" + mp.material_property +
+                "' can't be evaluated at one point (the library only "
+                "provides functions of batches of points)");
+  }
+  auto s = mgis::material_property::OutputStatus{};
+  const auto r =
+      mp.fct(&s, args.data(), static_cast<mgis::size_type>(args.size()),
+             MGIS_MATERIALPROPERTY_NONE_POLICY);
+  if (s.status < 0) {
+    // the message may fill the buffer
+    const auto e = std::find(std::begin(s.msg), std::end(s.msg), '\0');
+    mgis::raise("the evaluation of the material property '" +
+                mp.material_property +
+                "' failed: " + std::string(std::begin(s.msg), e));
+  }
+  return r;
+}  // end of MaterialProperty_call
 
 void declareMaterialProperty(pybind11::module_& m) {
   using mgis::material_property::MaterialProperty;
@@ -48,7 +78,11 @@ void declareMaterialProperty(pybind11::module_& m) {
                     "memory space of the computations")
       .def_readonly("execution_policy", &MaterialProperty::execution_policy,
                     "identifier of the execution policy expected by the "
-                    "library");
+                    "library")
+      .def("__call__", &MaterialProperty_call,
+           "evaluate the material property for the given values of its "
+           "inputs, in the order of `inputs`. No out of bounds policy is "
+           "applied. An exception is raised if the evaluation fails.");
   // wrapping free functions
   m.def("load", mgis::material_property::load);
   m.def("isGenericParallelMaterialProperty",
