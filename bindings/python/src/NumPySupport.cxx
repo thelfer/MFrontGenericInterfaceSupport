@@ -12,6 +12,7 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
+#include <cstdint>
 #include <utility>
 #include "MGIS/Raise.hxx"
 #include "MGIS/Python/NumPySupport.hxx"
@@ -78,6 +79,9 @@ namespace mgis::python {
     if ((i.size > 1) &&
         (i.strides[0] != static_cast<pybind11::ssize_t>(sizeof(double)))) {
       mgis::raise("convert_to_span: expected a contiguous array");
+    }
+    if (reinterpret_cast<std::uintptr_t>(i.ptr) % alignof(double) != 0) {
+      mgis::raise("convert_to_span: expected an aligned array");
     }
     return {static_cast<double*>(i.ptr), static_cast<mgis_size_type>(i.size)};
   }  // end of mgis_convert_to_span
