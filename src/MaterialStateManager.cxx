@@ -12,6 +12,7 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
+#include <limits>
 #include <utility>
 #include <algorithm>
 #include "MGIS/Raise.hxx"
@@ -38,6 +39,20 @@ namespace mgis::behaviour {
     return *this;
   }  // end of value
 
+  /*!
+   * \brief check that the size of an array of values per integration point
+   * can be represented
+   * \param[in] n: number of integration points
+   * \param[in] vs: number of values per integration point
+   */
+  static void checkArraySize(const size_type n, const size_type vs) {
+    if ((vs != 0) && (n > std::numeric_limits<size_type>::max() / vs)) {
+      mgis::raise(
+          "MaterialStateManager::MaterialStateManager: "
+          "too many integration points");
+    }
+  }  // end of checkArraySize
+
   MaterialStateManager::MaterialStateManager(const Behaviour& behaviour,
                                              const size_type s)
       : gradients_stride(
@@ -51,6 +66,7 @@ namespace mgis::behaviour {
     auto init = [this](std::span<mgis::real>& view,
                        std::vector<mgis::real>& values, const size_type vs) {
       constexpr const auto zero = real{0};
+      checkArraySize(this->n, vs);
       values.resize(this->n * vs, zero);
       view = std::span<mgis::real>(values);
     };
@@ -92,6 +108,7 @@ namespace mgis::behaviour {
                        std::span<mgis::real> evalues,
                        const std::shared_ptr<void>& owner, const size_type vs,
                        const char* const vn) {
+      checkArraySize(this->n, vs);
       if (evalues.empty()) {
         constexpr const auto zero = real{0};
         values.resize(this->n * vs, zero);
