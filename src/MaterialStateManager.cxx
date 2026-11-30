@@ -280,10 +280,10 @@ namespace mgis::behaviour {
           "invalid number of values (expected one value or one value per "
           "integration point)");
     }
-    auto& fh = getFieldHolder(m.material_properties, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
       return setMaterialProperty(ctx, m, n, std::span<const real>{v}, s, p);
     }
+    auto& fh = getFieldHolder(m.material_properties, n);
     fh = MaterialStateManager::MutableFieldHolder{
         .value = v,
         .shall_be_updated = (p == MaterialStateManager::UPDATE),
@@ -324,21 +324,29 @@ namespace mgis::behaviour {
           "update policy must be equal to `NOUPDATE` when using a "
           "non-modifiable external storage");
     }
+    // the values are copied before the field holder is created: a failed
+    // allocation must not leave a function declared noexcept, nor declare a
+    // material property without value
+    const auto bcopy = (s == MaterialStateManager::LOCAL_STORAGE) &&
+                       (static_cast<mgis::size_type>(v.size()) == m.n);
+    auto values = std::vector<real>{};
+    if (bcopy) {
+      try {
+        values.assign(v.begin(), v.end());
+      } catch (...) {
+        return registerExceptionInErrorBacktrace(ctx);
+      }
+    }
     auto& fh = getFieldHolder(m.material_properties, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
-      if (static_cast<mgis::size_type>(v.size()) != m.n) {
+      if (!bcopy) {
         fh = MaterialStateManager::MutableFieldHolder{
             .value = v[0],
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       } else {
-        // a failed allocation must not leave a function declared noexcept
-        try {
-          fh = MaterialStateManager::MutableFieldHolder{
-              .value = std::vector<real>{v.begin(), v.end()},
-              .shall_be_updated = (p == MaterialStateManager::UPDATE)};
-        } catch (...) {
-          return registerExceptionInErrorBacktrace(ctx);
-        }
+        fh = MaterialStateManager::MutableFieldHolder{
+            .value = std::move(values),
+            .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       }
     } else {
       fh = v;
@@ -529,11 +537,11 @@ namespace mgis::behaviour {
       return ctx.registerErrorMessage(
           "setExternalStateVariable: invalid number of values");
     }
-    auto& fh = getFieldHolder(m.external_state_variables, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
       return setExternalStateVariable(ctx, m, n, std::span<const real>{v}, s,
                                       p);
     }
+    auto& fh = getFieldHolder(m.external_state_variables, n);
     fh = MaterialStateManager::MutableFieldHolder{
         .value = v,
         .shall_be_updated = (p == MaterialStateManager::UPDATE),
@@ -572,21 +580,29 @@ namespace mgis::behaviour {
           "update policy must be equal to `NOUPDATE` when using a "
           "non-modifiable external storage");
     }
+    // the values are copied before the field holder is created: a failed
+    // allocation must not leave a function declared noexcept, nor declare an
+    // external state variable without value
+    const auto bcopy =
+        (s == MaterialStateManager::LOCAL_STORAGE) && (v.size() != 1u);
+    auto values = std::vector<real>{};
+    if (bcopy) {
+      try {
+        values.assign(v.begin(), v.end());
+      } catch (...) {
+        return registerExceptionInErrorBacktrace(ctx);
+      }
+    }
     auto& fh = getFieldHolder(m.external_state_variables, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
-      if (v.size() == 1u) {
+      if (!bcopy) {
         fh = MaterialStateManager::MutableFieldHolder{
             .value = v[0],
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       } else {
-        // a failed allocation must not leave a function declared noexcept
-        try {
-          fh = MaterialStateManager::MutableFieldHolder{
-              .value = std::vector<real>{v.begin(), v.end()},
-              .shall_be_updated = (p == MaterialStateManager::UPDATE)};
-        } catch (...) {
-          return registerExceptionInErrorBacktrace(ctx);
-        }
+        fh = MaterialStateManager::MutableFieldHolder{
+            .value = std::move(values),
+            .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       }
     } else {
       fh = v;
