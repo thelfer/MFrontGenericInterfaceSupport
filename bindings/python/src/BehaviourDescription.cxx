@@ -192,6 +192,10 @@ void declareBehaviourDescription(pybind11::module_ &m) {
       .value("FINITESTRAINKINEMATIC_Eto_PK1",
              BehaviourDescription::Kinematic::FINITESTRAINKINEMATIC_ETO_PK1)
       .value("FiniteStrainKinematic_Eto_PK1",
+             BehaviourDescription::Kinematic::FINITESTRAINKINEMATIC_ETO_PK1)
+      // spelling of the C++ enumerator, declared last so that the name of the
+      // value is unchanged
+      .value("FINITESTRAINKINEMATIC_ETO_PK1",
              BehaviourDescription::Kinematic::FINITESTRAINKINEMATIC_ETO_PK1);
   // wrapping the Behaviour class
   pybind11::class_<BehaviourDescription>(m, "BehaviourDescription")
