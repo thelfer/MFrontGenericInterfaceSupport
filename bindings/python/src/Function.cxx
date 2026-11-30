@@ -5,6 +5,7 @@
  * \date   18/11/2025
  */
 
+#include <limits>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "MGIS/Raise.hxx"
@@ -30,6 +31,11 @@ void declareFunction(pybind11::module_ &m) {
                                   pybind11::buffer_protocol())
       .def(
           pybind11::init([](const mgis::size_type n, const mgis::size_type nc) {
+            // the buffer would describe more values than the ones allocated
+            if ((nc != 0) &&
+                (n > std::numeric_limits<mgis::size_type>::max() / nc)) {
+              mgis::raise("BasicFunction: too many values");
+            }
             const auto s = mgis::function::BasicLinearSpace{n};
             // a failed precondition would abort the interpreter
             auto ctx = mgis::Context{};

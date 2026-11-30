@@ -98,6 +98,15 @@ class ArgumentsCheckTest(unittest.TestCase):
         self.assertRaises(RuntimeError, mgis_bv.MaterialStateManager, b,
                           2**64 // 6 + 1)
 
+    def test_size_of_a_function(self):
+        try:
+            import mgis.function as mgis_fct
+        except ImportError:
+            # MGIS built without enable-mgis-function
+            return
+        # the number of values would overflow
+        self.assertRaises(RuntimeError, mgis_fct.BasicFunction, 2**61 + 1, 8)
+
     def test_scalars_of_a_state(self):
         d = mgis_bv.BehaviourData(self.__load('Norton'))
         for v in (numpy.float32(293.), numpy.int32(293), numpy.array(293.),
