@@ -199,13 +199,13 @@ static void MaterialStateManager_setMaterialProperty4(
 static void MaterialStateManager_setMaterialProperty5(
     mgis::behaviour::MaterialStateManager& sm,
     const std::string& n,
-    const pybind11::array_t<double>& a) {
-  if (a.ndim() == 0) {
-    // a 0D array is a scalar
-    mgis::behaviour::setMaterialProperty(sm, n, *(a.data()));
+    const pybind11::object& o) {
+  // a number is treated as by the overloads taking a floating point value
+  if (mgis::python::mgis_is_scalar(o)) {
+    mgis::behaviour::setMaterialProperty(sm, n, pybind11::cast<mgis::real>(o));
     return;
   }
-  setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(a));
+  setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(o));
 }  // end of MaterialStateManager_setMaterialProperty5
 
 static void MaterialStateManager_setMassDensity(
@@ -250,14 +250,13 @@ static void MaterialStateManager_setMassDensity4(
 }  // end of MaterialStateManager_setMassDensity4
 
 static void MaterialStateManager_setMassDensity5(
-    mgis::behaviour::MaterialStateManager& sm,
-    const pybind11::array_t<double>& a) {
-  if (a.ndim() == 0) {
-    // a 0D array is a scalar
-    mgis::behaviour::setMassDensity(sm, *(a.data()));
+    mgis::behaviour::MaterialStateManager& sm, const pybind11::object& o) {
+  // a number is treated as by the overloads taking a floating point value
+  if (mgis::python::mgis_is_scalar(o)) {
+    mgis::behaviour::setMassDensity(sm, pybind11::cast<mgis::real>(o));
     return;
   }
-  setMassDensity(sm, mgis::python::mgis_convert_to_span(a));
+  setMassDensity(sm, mgis::python::mgis_convert_to_span(o));
 }  // end of MaterialStateManager_setMassDensity5
 
 static void MaterialStateManager_setExternalStateVariable(
@@ -309,13 +308,14 @@ static void MaterialStateManager_setExternalStateVariable4(
 static void MaterialStateManager_setExternalStateVariable5(
     mgis::behaviour::MaterialStateManager& sm,
     const std::string& n,
-    const pybind11::array_t<double>& a) {
-  if (a.ndim() == 0) {
-    // a 0D array is a scalar
-    mgis::behaviour::setExternalStateVariable(sm, n, *(a.data()));
+    const pybind11::object& o) {
+  // a number is treated as by the overloads taking a floating point value
+  if (mgis::python::mgis_is_scalar(o)) {
+    mgis::behaviour::setExternalStateVariable(sm, n,
+                                              pybind11::cast<mgis::real>(o));
     return;
   }
-  setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(a));
+  setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(o));
 }  // end of MaterialStateManager_setExternalStateVariable5
 
 static void MaterialStateManager_unsetMaterialProperty(
@@ -385,8 +385,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
       "exception is raised if it is not defined)";
   const auto* const unsetExternalStateVariable_doc =
       "remove the values of the given external state variable, if defined";
-  // documentation of the overloads taking an array without storage mode.
-  // None is refused, as numpy would convert it to a 0D array holding NaN.
+  // documentation of the overloads taking an array without storage mode
   const auto* const local_storage_doc =
       "the values of the given array are copied (local storage)";
   const auto* const storage_mode_doc =
@@ -461,7 +460,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
            storage_mode_doc)
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
-           local_storage_doc, pybind11::arg(), pybind11::arg().none(false))
+           local_storage_doc)
       .def("setMassDensity", &MaterialStateManager_setMassDensity)
       .def("setMassDensity", &MaterialStateManager_setMassDensity2)
       .def("setMassDensity", &MaterialStateManager_setMassDensity3,
@@ -469,7 +468,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
       .def("setMassDensity", &MaterialStateManager_setMassDensity4,
            storage_mode_doc)
       .def("setMassDensity", &MaterialStateManager_setMassDensity5,
-           local_storage_doc, pybind11::arg().none(false))
+           local_storage_doc)
       .def("setExternalStateVariable",
            &MaterialStateManager_setExternalStateVariable)
       .def("setExternalStateVariable",
@@ -479,8 +478,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
       .def("setExternalStateVariable",
            &MaterialStateManager_setExternalStateVariable4, storage_mode_doc)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable5, local_storage_doc,
-           pybind11::arg(), pybind11::arg().none(false))
+           &MaterialStateManager_setExternalStateVariable5, local_storage_doc)
       .def("isMaterialPropertyDefined", isMaterialPropertyDefined_ptr,
            isMaterialPropertyDefined_doc)
       .def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr,
@@ -506,8 +504,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
         storage_mode_doc);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
-        local_storage_doc, pybind11::arg(), pybind11::arg(),
-        pybind11::arg().none(false));
+        local_storage_doc);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity2);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity3,
@@ -515,7 +512,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
   m.def("setMassDensity", &MaterialStateManager_setMassDensity4,
         storage_mode_doc);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity5,
-        local_storage_doc, pybind11::arg(), pybind11::arg().none(false));
+        local_storage_doc);
   m.def("setExternalStateVariable",
         &MaterialStateManager_setExternalStateVariable);
   m.def("setExternalStateVariable",
@@ -525,8 +522,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
   m.def("setExternalStateVariable",
         &MaterialStateManager_setExternalStateVariable4, storage_mode_doc);
   m.def("setExternalStateVariable",
-        &MaterialStateManager_setExternalStateVariable5, local_storage_doc,
-        pybind11::arg(), pybind11::arg(), pybind11::arg().none(false));
+        &MaterialStateManager_setExternalStateVariable5, local_storage_doc);
   m.def("isMaterialPropertyDefined", isMaterialPropertyDefined_ptr,
         isMaterialPropertyDefined_doc);
   m.def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr,

@@ -114,6 +114,16 @@ namespace mgis::python {
     return mgis_convert_to_span(mgis_convert_to_mutable_array(o));
   }  // end of mgis_convert_to_mutable_span
 
+  bool mgis_is_scalar(const pybind11::object& o) {
+    if (pybind11::isinstance<pybind11::float_>(o) ||
+        pybind11::isinstance<pybind11::int_>(o)) {
+      return true;
+    }
+    return (PyNumber_Check(o.ptr()) != 0) &&
+           (pybind11::module_::import("numpy").attr("ndim")(o).cast<int>() ==
+            0);
+  }  // end of mgis_is_scalar
+
   std::shared_ptr<void> mgis_make_owner(pybind11::object o) {
     return std::shared_ptr<void>(new pybind11::object(std::move(o)),
                                  [](void* const p) {

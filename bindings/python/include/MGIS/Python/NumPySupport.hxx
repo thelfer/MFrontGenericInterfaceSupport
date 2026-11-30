@@ -119,6 +119,13 @@ namespace mgis::python {
   pybind11::array_t<double> mgis_convert_to_mutable_array(
       const pybind11::object&);
   /*!
+   * \return true if the given object is a number, as accepted by the functions
+   * taking a floating point value (a numpy scalar, a Decimal, a 0D array,
+   * etc.), and not an array of values
+   * \param[in] o: object
+   */
+  bool mgis_is_scalar(const pybind11::object&);
+  /*!
    * \return an object owning the given python object, to be shared with the
    * `C++` object using the memory of this python object: the python object is
    * released when the last copy of the owner is destroyed, which may be done
