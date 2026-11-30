@@ -140,29 +140,33 @@ void declareMaterialDataManager(pybind11::module_& m) {
            "thread_safe"_a,
            "specify if various operations performed by the MaterialDataManager "
            "(memory allocations) shall be protected by a mutex")
-      .def("allocateArrayOfTangentOperatorBlocks",
-           [](MaterialDataManager& d) {
-             d.allocateArrayOfTangentOperatorBlocks();
-           },
-           "allocate the tangent operator blocks")
+      .def(
+          "allocateArrayOfTangentOperatorBlocks",
+          [](MaterialDataManager& d) {
+            d.allocateArrayOfTangentOperatorBlocks();
+          },
+          "allocate the tangent operator blocks")
       .def("useExternalArrayOfTangentOperatorBlocks",
            &MaterialDataManager_useExternalArrayOfTangentOperatorBlocks,
            "use an externally defined array to store the tangent operator "
            "blocks")
-      .def("releaseArrayOfTangentOperatorBlocks",
-           [](MaterialDataManager& d) {
-             d.releaseArrayOfTangentOperatorBlocks();
-           },
-           "release the arrays of tangent operator blocks")
-      .def("allocateArrayOfSpeedOfSounds",
-           [](MaterialDataManager& d) { d.allocateArrayOfSpeedOfSounds(); },
-           "allocate the array of speed of sounds")
+      .def(
+          "releaseArrayOfTangentOperatorBlocks",
+          [](MaterialDataManager& d) {
+            d.releaseArrayOfTangentOperatorBlocks();
+          },
+          "release the arrays of tangent operator blocks")
+      .def(
+          "allocateArrayOfSpeedOfSounds",
+          [](MaterialDataManager& d) { d.allocateArrayOfSpeedOfSounds(); },
+          "allocate the array of speed of sounds")
       .def("useExternalArrayOfSpeedOfSounds",
            &MaterialDataManager_useExternalArrayOfSpeedOfSounds,
            "use an externally defined array to store the speed of sounds")
-      .def("releaseArrayOfSpeedOfSounds",
-           [](MaterialDataManager& d) { d.releaseArrayOfSpeedOfSounds(); },
-           "release the array of speed of sounds")
+      .def(
+          "releaseArrayOfSpeedOfSounds",
+          [](MaterialDataManager& d) { d.releaseArrayOfSpeedOfSounds(); },
+          "release the array of speed of sounds")
       .def_readonly("n", &MaterialDataManager::n)
       .def_readonly("number_of_integration_points", &MaterialDataManager::n)
       .def_readwrite("rdt", &MaterialDataManager::rdt,

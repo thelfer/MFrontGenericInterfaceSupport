@@ -28,19 +28,19 @@ void declareFunction(pybind11::module_ &m) {
 
   pybind11::class_<BasicFunction>(m, "BasicFunction",
                                   pybind11::buffer_protocol())
-      .def(pybind11::init([](const mgis::size_type n,
-                             const mgis::size_type nc) {
-             const auto s = mgis::function::BasicLinearSpace{n};
-             // a failed precondition would abort the interpreter
-             auto ctx = mgis::Context{};
-             if (!BasicFunction::checkPreconditions(ctx, s, nc)) {
-               mgis::raise(ctx.getErrorMessage());
-             }
-             return BasicFunction(s, nc);
-           }),
-           "function defined on the given number of elements, with the "
-           "given number of components",
-           "number_of_elements"_a, "number_of_components"_a)
+      .def(
+          pybind11::init([](const mgis::size_type n, const mgis::size_type nc) {
+            const auto s = mgis::function::BasicLinearSpace{n};
+            // a failed precondition would abort the interpreter
+            auto ctx = mgis::Context{};
+            if (!BasicFunction::checkPreconditions(ctx, s, nc)) {
+              mgis::raise(ctx.getErrorMessage());
+            }
+            return BasicFunction(s, nc);
+          }),
+          "function defined on the given number of elements, with the "
+          "given number of components",
+          "number_of_elements"_a, "number_of_components"_a)
       .def_buffer([](BasicFunction &f) -> pybind11::buffer_info {
         if (f.getNumberOfComponents() == 1) {
           return pybind11::buffer_info(
