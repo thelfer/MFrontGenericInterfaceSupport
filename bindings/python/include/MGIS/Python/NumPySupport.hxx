@@ -16,6 +16,7 @@
 #define LIB_MGIS_PYTHON_NUMPYSUPPORT_HXX
 
 #include <span>
+#include <memory>
 #include <vector>
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
@@ -118,23 +119,32 @@ namespace mgis::python {
   pybind11::array_t<double> mgis_convert_to_mutable_array(
       const pybind11::object&);
   /*!
-   * \brief convert an object in which values are written into a span used
-   * after the call: the converted array is kept alive by the given object.
-   * \param[in] o: object
-   * \param[in] u: object using the span
+   * \return an object owning the given python object, to be shared with the
+   * `C++` object using the memory of this python object: the python object is
+   * released when the last copy of the owner is destroyed, which may be done
+   * by a thread which does not hold the GIL.
+   * \param[in] o: python object
    */
-  std::span<mgis::real> mgis_convert_to_mutable_span(const pybind11::object&,
-                                                     pybind11::handle);
+  std::shared_ptr<void> mgis_make_owner(pybind11::object);
   /*!
-   * \brief convert an object given to an initializer: same as
-   * `mgis_convert_to_mutable_span`, but an exception is thrown if the object is
-   * empty, as an empty array means that no array is given to the initializer,
-   * so the object would be silently ignored.
+   * \return a python object sharing the given owner, to be used as the base
+   * of an array wrapping the memory of this owner
+   * \param[in] o: owner
+   */
+  pybind11::object mgis_make_base(const std::shared_ptr<void>&);
+  /*!
+   * \brief convert an object given to an initializer, in which values are
+   * written after the call, into a span. The converted array is held by the
+   * given owner, which replaces the previous one.
+   *
+   * Contrary to `mgis_convert_to_mutable_span`, an exception is thrown if the
+   * object is empty, as an empty array means that no array is given to the
+   * initializer, so the object would be silently ignored.
    * \param[in] o: object
-   * \param[in] i: initializer
+   * \param[out] owner: owner of the converted array
    */
   std::span<mgis::real> mgis_convert_to_bound_span(const pybind11::object&,
-                                                   pybind11::handle);
+                                                   std::shared_ptr<void>&);
 
 }  // end of namespace mgis::python
 

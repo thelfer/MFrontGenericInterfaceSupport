@@ -96,6 +96,22 @@ namespace mgis::behaviour {
      * end of the time step.
      */
     MaterialStateManagerInitializer s1;
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * tangent operator, if any.
+     *
+     * An owner is optional: without it, the caller must keep the memory alive.
+     * The material data manager built from this initializer shares the owners
+     * of the memory that it uses, so this memory lives as long as this manager
+     * uses it, whatever happens to the initializer. Code replacing a view
+     * shall replace or reset its owner.
+     */
+    std::shared_ptr<void> K_owner = {};
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * speed of sound, if any (see `K_owner`).
+     */
+    std::shared_ptr<void> speed_of_sound_owner = {};
   };  // end of MaterialDataManagerInitializer
 
   /*!
@@ -153,18 +169,22 @@ namespace mgis::behaviour {
      * blocks.
      *
      * \param[in] m: memory view
+     * \param[in] o: object owning the memory, if any. The manager shares this
+     * object as long as it uses the memory. Without it, the caller must keep
+     * the memory alive.
      *
      * \note this method calls `releaseArrayOfTangentOperatorBlocks` before
      * allocating the memory.
      */
-    void useExternalArrayOfTangentOperatorBlocks(std::span<real>);
+    void useExternalArrayOfTangentOperatorBlocks(std::span<real>,
+                                                 std::shared_ptr<void> = {});
     /*!
      * \brief release the memory associated with the tangent operator blocks.
      *
      * If the memory associated with the tangent operator blocks was handled
      * internally, this memory is freed.
      * If an external memory buffer was used, reference to this buffer is
-     * removed.
+     * removed, and its owner is released, if any.
      */
     void releaseArrayOfTangentOperatorBlocks();
     /*!
@@ -185,18 +205,22 @@ namespace mgis::behaviour {
      * blocks.
      *
      * \param[in] m: memory view
+     * \param[in] o: object owning the memory, if any. The manager shares this
+     * object as long as it uses the memory. Without it, the caller must keep
+     * the memory alive.
      *
      * \note this method calls `releaseArrayOfSpeedOfSounds` before
      * allocating the memory.
      */
-    void useExternalArrayOfSpeedOfSounds(std::span<real>);
+    void useExternalArrayOfSpeedOfSounds(std::span<real>,
+                                         std::shared_ptr<void> = {});
     /*!
      * \brief release the memory associated with the tangent operator blocks.
      *
      * If the memory associated with the tangent operator blocks was handled
      * internally, this memory is freed.
      * If an external memory buffer was used, reference to this buffer is
-     * removed.
+     * removed, and its owner is released, if any.
      */
     void releaseArrayOfSpeedOfSounds();
     /*!
@@ -248,6 +272,16 @@ namespace mgis::behaviour {
     const size_type K_stride;
     //! \brief underlying behaviour
     const Behaviour& b;
+    /*!
+     * \brief object owning the external memory referenced by `K`, if any (see
+     * `useExternalArrayOfTangentOperatorBlocks`)
+     */
+    std::shared_ptr<void> K_owner = {};
+    /*!
+     * \brief object owning the external memory referenced by
+     * `speed_of_sound`, if any (see `useExternalArrayOfSpeedOfSounds`)
+     */
+    std::shared_ptr<void> speed_of_sound_owner = {};
 
    private:
     //! \brief values of the stiffness matrices, if hold internally.

@@ -93,6 +93,37 @@ namespace mgis::behaviour {
      * reports an error.
      */
     std::span<mgis::real> dissipated_energies;
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * gradients, if any.
+     *
+     * An owner is optional: without it, the caller must keep the memory alive.
+     * The material state manager built from this initializer shares the owners
+     * of the memory that it uses, so this memory lives as long as this manager,
+     * whatever happens to the initializer. Code replacing a view shall replace
+     * or reset its owner.
+     */
+    std::shared_ptr<void> gradients_owner = {};
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * thermodynamic forces, if any (see `gradients_owner`).
+     */
+    std::shared_ptr<void> thermodynamic_forces_owner = {};
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * internal state variables, if any (see `gradients_owner`).
+     */
+    std::shared_ptr<void> internal_state_variables_owner = {};
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * stored energies, if any (see `gradients_owner`).
+     */
+    std::shared_ptr<void> stored_energies_owner = {};
+    /*!
+     * \brief object owning the externally allocated memory used to store the
+     * dissipated energies, if any (see `gradients_owner`).
+     */
+    std::shared_ptr<void> dissipated_energies_owner = {};
   };  // end of MaterialStateManagerInitializer
 
   /*!
@@ -279,6 +310,11 @@ namespace mgis::behaviour {
     std::vector<mgis::real> stored_energies_values;
     //! \brief value of the dissipated energies, if hold internally
     std::vector<mgis::real> dissipated_energies_values;
+    /*!
+     * \brief objects owning the externally allocated memory given by the
+     * initializer, if any
+     */
+    std::vector<std::shared_ptr<void>> external_storage_owners;
   };  // end of struct MaterialStateManager
 
   /*!

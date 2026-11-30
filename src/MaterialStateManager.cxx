@@ -89,7 +89,8 @@ namespace mgis::behaviour {
         b(behaviour) {
     auto init = [this](std::span<mgis::real>& view,
                        std::vector<mgis::real>& values,
-                       std::span<mgis::real> evalues, const size_type vs,
+                       std::span<mgis::real> evalues,
+                       const std::shared_ptr<void>& owner, const size_type vs,
                        const char* const vn) {
       if (evalues.empty()) {
         constexpr const auto zero = real{0};
@@ -103,10 +104,14 @@ namespace mgis::behaviour {
               std::string(vn) + " has not been allocated properly");
         }
         view = evalues;
+        if (owner != nullptr) {
+          // the external memory lives as long as this manager
+          this->external_storage_owners.push_back(owner);
+        }
       }
     };
     init(this->gradients, this->gradients_values, i.gradients,
-         this->gradients_stride, "gradients");
+         i.gradients_owner, this->gradients_stride, "gradients");
     if ((this->b.btype == Behaviour::STANDARDFINITESTRAINBEHAVIOUR) &&
         (this->b.kinematic == Behaviour::FINITESTRAINKINEMATIC_F_CAUCHY) &&
         (i.gradients.empty())) {
@@ -117,14 +122,14 @@ namespace mgis::behaviour {
       }
     }
     init(this->thermodynamic_forces, this->thermodynamic_forces_values,
-         i.thermodynamic_forces, this->thermodynamic_forces_stride,
-         "thermodynamic forces");
+         i.thermodynamic_forces, i.thermodynamic_forces_owner,
+         this->thermodynamic_forces_stride, "thermodynamic forces");
     init(this->internal_state_variables, this->internal_state_variables_values,
-         i.internal_state_variables, this->internal_state_variables_stride,
-         "internal state variables");
+         i.internal_state_variables, i.internal_state_variables_owner,
+         this->internal_state_variables_stride, "internal state variables");
     if (b.computesStoredEnergy) {
       init(this->stored_energies, this->stored_energies_values,
-           i.stored_energies, 1u, "stored energies");
+           i.stored_energies, i.stored_energies_owner, 1u, "stored energies");
     } else {
       if (!i.stored_energies.empty()) {
         mgis::raise(
@@ -135,7 +140,8 @@ namespace mgis::behaviour {
     }
     if (b.computesDissipatedEnergy) {
       init(this->dissipated_energies, this->dissipated_energies_values,
-           i.dissipated_energies, 1u, "dissipated energies");
+           i.dissipated_energies, i.dissipated_energies_owner, 1u,
+           "dissipated energies");
     } else {
       if (!i.dissipated_energies.empty()) {
         mgis::raise(

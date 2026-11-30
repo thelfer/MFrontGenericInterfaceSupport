@@ -20,34 +20,37 @@
 #include "MGIS/Behaviour/MaterialStateManager.hxx"
 
 static void MaterialStateManagerInitializer_bindGradients(
-    pybind11::object self, pybind11::object K) {
-  auto& i = self.cast<mgis::behaviour::MaterialStateManagerInitializer&>();
-  i.gradients = mgis::python::mgis_convert_to_bound_span(K, self);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  i.gradients = mgis::python::mgis_convert_to_bound_span(o, i.gradients_owner);
 }  // end of MaterialStateManagerInitializer_bindGradients
 
 static void MaterialStateManagerInitializer_bindThermodynamicForces(
-    pybind11::object self, pybind11::object K) {
-  auto& i = self.cast<mgis::behaviour::MaterialStateManagerInitializer&>();
-  i.thermodynamic_forces = mgis::python::mgis_convert_to_bound_span(K, self);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  i.thermodynamic_forces =
+      mgis::python::mgis_convert_to_bound_span(o, i.thermodynamic_forces_owner);
 }  // end of MaterialStateManagerInitializer_bindThermodynamicForces
 
 static void MaterialStateManagerInitializer_bindInternalStateVariables(
-    pybind11::object self, pybind11::object K) {
-  auto& i = self.cast<mgis::behaviour::MaterialStateManagerInitializer&>();
-  i.internal_state_variables =
-      mgis::python::mgis_convert_to_bound_span(K, self);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  i.internal_state_variables = mgis::python::mgis_convert_to_bound_span(
+      o, i.internal_state_variables_owner);
 }  // end of MaterialStateManagerInitializer_bindInternalStateVariables
 
 static void MaterialStateManagerInitializer_bindStoredEnergies(
-    pybind11::object self, pybind11::object K) {
-  auto& i = self.cast<mgis::behaviour::MaterialStateManagerInitializer&>();
-  i.stored_energies = mgis::python::mgis_convert_to_bound_span(K, self);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  i.stored_energies =
+      mgis::python::mgis_convert_to_bound_span(o, i.stored_energies_owner);
 }  // end of MaterialStateManagerInitializer_bindStoredEnergies
 
 static void MaterialStateManagerInitializer_bindDissipatedEnergies(
-    pybind11::object self, pybind11::object K) {
-  auto& i = self.cast<mgis::behaviour::MaterialStateManagerInitializer&>();
-  i.dissipated_energies = mgis::python::mgis_convert_to_bound_span(K, self);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  i.dissipated_energies =
+      mgis::python::mgis_convert_to_bound_span(o, i.dissipated_energies_owner);
 }  // end of MaterialStateManagerInitializer_bindDissipatedEnergies
 
 /*!
@@ -335,7 +338,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
            pybind11::keep_alive<1, 2>())
       .def(pybind11::init<const Behaviour&, const size_type,
                           const MaterialStateManagerInitializer&>(),
-           pybind11::keep_alive<1, 2>(), pybind11::keep_alive<1, 4>())
+           pybind11::keep_alive<1, 2>())
       .def_readonly("n", &MaterialStateManager::n)
       .def_readonly("number_of_integration_points", &MaterialStateManager::n)
       .def_property_readonly("gradients", &MaterialStateManager_getGradients)

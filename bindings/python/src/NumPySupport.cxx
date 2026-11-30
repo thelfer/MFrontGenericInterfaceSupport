@@ -12,6 +12,7 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
+#include <utility>
 #include "MGIS/Raise.hxx"
 #include "MGIS/Python/NumPySupport.hxx"
 
@@ -109,25 +110,34 @@ namespace mgis::python {
     return mgis_convert_to_span(mgis_convert_to_mutable_array(o));
   }  // end of mgis_convert_to_mutable_span
 
-  std::span<mgis::real> mgis_convert_to_mutable_span(const pybind11::object& o,
-                                                     pybind11::handle u) {
+  std::shared_ptr<void> mgis_make_owner(pybind11::object o) {
+    return std::shared_ptr<void>(new pybind11::object(std::move(o)),
+                                 [](void* const p) {
+                                   const pybind11::gil_scoped_acquire gil;
+                                   delete static_cast<pybind11::object*>(p);
+                                 });
+  }  // end of mgis_make_owner
+
+  pybind11::object mgis_make_base(const std::shared_ptr<void>& o) {
+    auto p = std::make_unique<std::shared_ptr<void>>(o);
+    auto c = pybind11::capsule(p.get(), [](void* const ptr) {
+      delete static_cast<std::shared_ptr<void>*>(ptr);
+    });
+    p.release();
+    return c;
+  }  // end of mgis_make_base
+
+  std::span<mgis::real> mgis_convert_to_bound_span(
+      const pybind11::object& o, std::shared_ptr<void>& owner) {
     const auto a = mgis_convert_to_mutable_array(o);
     const auto values = mgis_convert_to_span(a);
-    // the array holds the export of the buffer and shall live as long as u
-    pybind11::cpp_function release(
-        [a](pybind11::handle weakref) { weakref.dec_ref(); });
-    (void)pybind11::weakref(u, release).release();
-    return values;
-  }  // end of mgis_convert_to_mutable_span
-
-  std::span<mgis::real> mgis_convert_to_bound_span(const pybind11::object& o,
-                                                   pybind11::handle i) {
-    const auto values = mgis_convert_to_mutable_span(o, i);
     if (values.empty()) {
       mgis::raise(
           "convert_to_span: an empty array can't be bound "
           "(it would be silently ignored)");
     }
+    // the array holds the export of the buffer of the object
+    owner = mgis_make_owner(a);
     return values;
   }  // end of mgis_convert_to_bound_span
 

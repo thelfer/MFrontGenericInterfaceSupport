@@ -21,48 +21,69 @@
 void declareMaterialDataManager(pybind11::module_&);
 
 static void MaterialDataManagerInitializer_bindTangentOperator(
-    pybind11::object self, pybind11::object K) {
-  auto& i = self.cast<mgis::behaviour::MaterialDataManagerInitializer&>();
-  i.K = mgis::python::mgis_convert_to_bound_span(K, self);
+    mgis::behaviour::MaterialDataManagerInitializer& i,
+    const pybind11::object& K) {
+  i.K = mgis::python::mgis_convert_to_bound_span(K, i.K_owner);
 }  // end of MaterialDataManagerInitializer_bindTangentOperator
 
 static void MaterialDataManagerInitializer_bindSpeedOfSound(
-    pybind11::object self, pybind11::object vs) {
-  auto& i = self.cast<mgis::behaviour::MaterialDataManagerInitializer&>();
-  i.speed_of_sound = mgis::python::mgis_convert_to_bound_span(vs, self);
+    mgis::behaviour::MaterialDataManagerInitializer& i,
+    const pybind11::object& vs) {
+  i.speed_of_sound =
+      mgis::python::mgis_convert_to_bound_span(vs, i.speed_of_sound_owner);
 }  // end of MaterialDataManagerInitializer_bindSpeedOfSound
 
 static void MaterialDataManager_useExternalArrayOfTangentOperatorBlocks(
-    pybind11::object self, pybind11::object K) {
-  auto& m = self.cast<mgis::behaviour::MaterialDataManager&>();
+    mgis::behaviour::MaterialDataManager& m, const pybind11::object& K) {
+  // the array holds the export of the buffer of the object
+  const auto a = mgis::python::mgis_convert_to_mutable_array(K);
   m.useExternalArrayOfTangentOperatorBlocks(
-      mgis::python::mgis_convert_to_mutable_span(K, self));
+      mgis::python::mgis_convert_to_span(a), mgis::python::mgis_make_owner(a));
 }  // end of MaterialDataManager_useExternalArrayOfTangentOperatorBlocks
 
 static void MaterialDataManager_useExternalArrayOfSpeedOfSounds(
-    pybind11::object self, pybind11::object vs) {
-  auto& m = self.cast<mgis::behaviour::MaterialDataManager&>();
-  m.useExternalArrayOfSpeedOfSounds(
-      mgis::python::mgis_convert_to_mutable_span(vs, self));
+    mgis::behaviour::MaterialDataManager& m, const pybind11::object& vs) {
+  // the array holds the export of the buffer of the object
+  const auto a = mgis::python::mgis_convert_to_mutable_array(vs);
+  m.useExternalArrayOfSpeedOfSounds(mgis::python::mgis_convert_to_span(a),
+                                    mgis::python::mgis_make_owner(a));
 }  // end of MaterialDataManager_useExternalArrayOfSpeedOfSounds
+
+/*!
+ * \return the object kept alive by an array wrapping values of a material
+ * data manager: the owner of the external memory, if any, so that the array
+ * stays valid once the manager has released this memory, or the manager
+ * \param[in] self: material data manager
+ * \param[in] o: owner of the external memory, if any
+ */
+static pybind11::object MaterialDataManager_getBase(
+    const pybind11::object& self, const std::shared_ptr<void>& o) {
+  if (o != nullptr) {
+    return mgis::python::mgis_make_base(o);
+  }
+  return self;
+}  // end of MaterialDataManager_getBase
 
 static pybind11::object MaterialDataManager_getK(pybind11::object self) {
   auto& d = self.cast<mgis::behaviour::MaterialDataManager&>();
+  const auto base = MaterialDataManager_getBase(self, d.K_owner);
   if (d.b.to_blocks.size() == 1u) {
     const auto nl =
         getVariableSize(d.b.to_blocks.front().second, d.b.hypothesis);
     const auto nc =
         getVariableSize(d.b.to_blocks.front().first, d.b.hypothesis);
-    return mgis::python::wrapInNumPyArray(d.K, nc, nl, self);
+    return mgis::python::wrapInNumPyArray(d.K, nc, nl, base);
   }
   const auto s = getTangentOperatorArraySize(d.b);
-  return mgis::python::wrapInNumPyArray(d.K, s, self);
+  return mgis::python::wrapInNumPyArray(d.K, s, base);
 }  // end of MaterialDataManager_getK
 
 static pybind11::object MaterialDataManager_getSpeedOfSound(
     pybind11::object self) {
   auto& d = self.cast<mgis::behaviour::MaterialDataManager&>();
-  return mgis::python::wrapInNumPyArray(d.speed_of_sound, self);
+  return mgis::python::wrapInNumPyArray(
+      d.speed_of_sound,
+      MaterialDataManager_getBase(self, d.speed_of_sound_owner));
 }  // end of MaterialDataManager_getSpeedOfSound
 
 void declareMaterialDataManager(pybind11::module_& m) {
@@ -80,12 +101,9 @@ void declareMaterialDataManager(pybind11::module_& m) {
       .def(pybind11::init<>())
       .def_readonly("s0", &MaterialDataManagerInitializer::s0,
                     "initializer of the state at the beginning of the time "
-                    "step (the arrays bound through it must be kept alive by "
-                    "the caller)")
+                    "step")
       .def_readonly("s1", &MaterialDataManagerInitializer::s1,
-                    "initializer of the state at the end of the time step "
-                    "(the arrays bound through it must be kept alive by the "
-                    "caller)")
+                    "initializer of the state at the end of the time step")
       .def("bindTangentOperator",
            &MaterialDataManagerInitializer_bindTangentOperator,
            "use the given array to store the tangent operator blocks")
@@ -98,7 +116,7 @@ void declareMaterialDataManager(pybind11::module_& m) {
            pybind11::keep_alive<1, 2>())
       .def(pybind11::init<const Behaviour&, const size_type,
                           const MaterialDataManagerInitializer&>(),
-           pybind11::keep_alive<1, 2>(), pybind11::keep_alive<1, 4>())
+           pybind11::keep_alive<1, 2>())
       .def("setThreadSafe", &MaterialDataManager::setThreadSafe,
            "thread_safe"_a,
            "specify if various operations performed by the MaterialDataManager "
