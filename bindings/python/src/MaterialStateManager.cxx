@@ -195,6 +195,18 @@ static void MaterialStateManager_setMaterialProperty4(
   setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(o), s, b);
 }  // end of MaterialStateManager_setMaterialProperty
 
+static void MaterialStateManager_setMaterialProperty5(
+    mgis::behaviour::MaterialStateManager& sm,
+    const std::string& n,
+    const pybind11::array_t<double>& a) {
+  if (a.ndim() == 0) {
+    // a 0D array is a scalar
+    mgis::behaviour::setMaterialProperty(sm, n, *(a.data()));
+    return;
+  }
+  setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(a));
+}  // end of MaterialStateManager_setMaterialProperty5
+
 static void MaterialStateManager_setMassDensity(
     mgis::behaviour::MaterialStateManager& s, const mgis::real v) {
   mgis::behaviour::setMassDensity(s, v);
@@ -235,6 +247,17 @@ static void MaterialStateManager_setMassDensity4(
   }
   setMassDensity(sm, mgis::python::mgis_convert_to_span(o), s, b);
 }  // end of MaterialStateManager_setMassDensity4
+
+static void MaterialStateManager_setMassDensity5(
+    mgis::behaviour::MaterialStateManager& sm,
+    const pybind11::array_t<double>& a) {
+  if (a.ndim() == 0) {
+    // a 0D array is a scalar
+    mgis::behaviour::setMassDensity(sm, *(a.data()));
+    return;
+  }
+  setMassDensity(sm, mgis::python::mgis_convert_to_span(a));
+}  // end of MaterialStateManager_setMassDensity5
 
 static void MaterialStateManager_setExternalStateVariable(
     mgis::behaviour::MaterialStateManager& s,
@@ -282,6 +305,18 @@ static void MaterialStateManager_setExternalStateVariable4(
   setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(o), s, b);
 }  // end of MaterialStateManager_setExternalStateVariable4
 
+static void MaterialStateManager_setExternalStateVariable5(
+    mgis::behaviour::MaterialStateManager& sm,
+    const std::string& n,
+    const pybind11::array_t<double>& a) {
+  if (a.ndim() == 0) {
+    // a 0D array is a scalar
+    mgis::behaviour::setExternalStateVariable(sm, n, *(a.data()));
+    return;
+  }
+  setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(a));
+}  // end of MaterialStateManager_setExternalStateVariable5
+
 void declareMaterialStateManager(pybind11::module_&);
 
 void declareMaterialStateManager(pybind11::module_& m) {
@@ -290,6 +325,10 @@ void declareMaterialStateManager(pybind11::module_& m) {
   using mgis::behaviour::MaterialStateManager;
   using mgis::behaviour::MaterialStateManagerInitializer;
   // documentation of the overloads taking a storage mode
+  // documentation of the overloads taking an array without storage mode.
+  // None is refused, as numpy would convert it to a 0D array holding NaN.
+  const auto* const local_storage_doc =
+      "the values of the given array are copied (local storage)";
   const auto* const storage_mode_doc =
       "with EXTERNAL_STORAGE, the given array is used without copy: it must "
       "be a contiguous array of float64 values, writable unless the update "
@@ -361,12 +400,16 @@ void declareMaterialStateManager(pybind11::module_& m) {
            storage_mode_doc)
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
            storage_mode_doc)
+      .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
+           local_storage_doc, pybind11::arg(), pybind11::arg().none(false))
       .def("setMassDensity", &MaterialStateManager_setMassDensity)
       .def("setMassDensity", &MaterialStateManager_setMassDensity2)
       .def("setMassDensity", &MaterialStateManager_setMassDensity3,
            storage_mode_doc)
       .def("setMassDensity", &MaterialStateManager_setMassDensity4,
            storage_mode_doc)
+      .def("setMassDensity", &MaterialStateManager_setMassDensity5,
+           local_storage_doc, pybind11::arg().none(false))
       .def("setExternalStateVariable",
            &MaterialStateManager_setExternalStateVariable)
       .def("setExternalStateVariable",
@@ -374,7 +417,10 @@ void declareMaterialStateManager(pybind11::module_& m) {
       .def("setExternalStateVariable",
            &MaterialStateManager_setExternalStateVariable3, storage_mode_doc)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable4, storage_mode_doc);
+           &MaterialStateManager_setExternalStateVariable4, storage_mode_doc)
+      .def("setExternalStateVariable",
+           &MaterialStateManager_setExternalStateVariable5, local_storage_doc,
+           pybind11::arg(), pybind11::arg().none(false));
   // free functions
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty2);
@@ -382,12 +428,17 @@ void declareMaterialStateManager(pybind11::module_& m) {
         storage_mode_doc);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
         storage_mode_doc);
+  m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
+        local_storage_doc, pybind11::arg(), pybind11::arg(),
+        pybind11::arg().none(false));
   m.def("setMassDensity", &MaterialStateManager_setMassDensity);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity2);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity3,
         storage_mode_doc);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity4,
         storage_mode_doc);
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity5,
+        local_storage_doc, pybind11::arg(), pybind11::arg().none(false));
   m.def("setExternalStateVariable",
         &MaterialStateManager_setExternalStateVariable);
   m.def("setExternalStateVariable",
@@ -396,5 +447,8 @@ void declareMaterialStateManager(pybind11::module_& m) {
         &MaterialStateManager_setExternalStateVariable3, storage_mode_doc);
   m.def("setExternalStateVariable",
         &MaterialStateManager_setExternalStateVariable4, storage_mode_doc);
+  m.def("setExternalStateVariable",
+        &MaterialStateManager_setExternalStateVariable5, local_storage_doc,
+        pybind11::arg(), pybind11::arg(), pybind11::arg().none(false));
 
 }  // end of declareMaterialStateManager
