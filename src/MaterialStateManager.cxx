@@ -331,9 +331,14 @@ namespace mgis::behaviour {
             .value = v[0],
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       } else {
-        fh = MaterialStateManager::MutableFieldHolder{
-            .value = std::vector<real>{v.begin(), v.end()},
-            .shall_be_updated = (p == MaterialStateManager::UPDATE)};
+        // a failed allocation must not leave a function declared noexcept
+        try {
+          fh = MaterialStateManager::MutableFieldHolder{
+              .value = std::vector<real>{v.begin(), v.end()},
+              .shall_be_updated = (p == MaterialStateManager::UPDATE)};
+        } catch (...) {
+          return registerExceptionInErrorBacktrace(ctx);
+        }
       }
     } else {
       fh = v;
@@ -574,9 +579,14 @@ namespace mgis::behaviour {
             .value = v[0],
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       } else {
-        fh = MaterialStateManager::MutableFieldHolder{
-            .value = std::vector<real>{v.begin(), v.end()},
-            .shall_be_updated = (p == MaterialStateManager::UPDATE)};
+        // a failed allocation must not leave a function declared noexcept
+        try {
+          fh = MaterialStateManager::MutableFieldHolder{
+              .value = std::vector<real>{v.begin(), v.end()},
+              .shall_be_updated = (p == MaterialStateManager::UPDATE)};
+        } catch (...) {
+          return registerExceptionInErrorBacktrace(ctx);
+        }
       }
     } else {
       fh = v;
@@ -682,7 +692,12 @@ namespace mgis::behaviour {
       if (to_v.size() != values.size()) {
         if ((to_v.size() * o.n == values.size()) ||
             (values.size() * o.n == to_v.size())) {
-          to_v.resize(values.size());
+          // a failed allocation must not leave a function declared noexcept
+          try {
+            to_v.resize(values.size());
+          } catch (...) {
+            return registerExceptionInErrorBacktrace(ctx);
+          }
         }
       }
       if (values.size() != to_v.size()) {
@@ -691,7 +706,11 @@ namespace mgis::behaviour {
       std::copy(values.begin(), values.end(), to_v.begin());
     } else {
       // to contains a real value, so overwrite it with a new vector
-      to = std::vector<mgis::real>(values.begin(), values.end());
+      try {
+        to = std::vector<mgis::real>(values.begin(), values.end());
+      } catch (...) {
+        return registerExceptionInErrorBacktrace(ctx);
+      }
     }
     return true;
   }
