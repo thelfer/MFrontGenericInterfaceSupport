@@ -86,15 +86,34 @@ static pybind11::object MaterialDataManager_getSpeedOfSound(
       MaterialDataManager_getBase(self, d.speed_of_sound_owner));
 }  // end of MaterialDataManager_getSpeedOfSound
 
+static pybind11::array_t<double>
+MaterialDataManager_allocatePostProcessingVariables(
+    const mgis::behaviour::MaterialDataManager& m, const std::string& n) {
+  const auto v = mgis::behaviour::allocatePostProcessingVariables(m, n);
+  return pybind11::array_t<double>(static_cast<pybind11::ssize_t>(v.size()),
+                                   v.data());
+}  // end of MaterialDataManager_allocatePostProcessingVariables
+
 void declareMaterialDataManager(pybind11::module_& m) {
   using namespace pybind11::literals;
   using mgis::size_type;
   using mgis::behaviour::Behaviour;
   using mgis::behaviour::MaterialDataManager;
   using mgis::behaviour::MaterialDataManagerInitializer;
+  using mgis::behaviour::UpdateArguments;
   // pointers to free functions to disambiguate the function resolution
   void (*ptr_update)(MaterialDataManager&) = &mgis::behaviour::update;
+  void (*ptr_update2)(MaterialDataManager&, const UpdateArguments&) =
+      &mgis::behaviour::update;
   void (*ptr_revert)(MaterialDataManager&) = &mgis::behaviour::revert;
+  // exporting the UpdateArguments class
+  pybind11::class_<UpdateArguments>(m, "UpdateArguments")
+      .def(pybind11::init([](const bool b) { return UpdateArguments{b}; }),
+           "zero_tangent_operator_blocks"_a = true)
+      .def_readonly("zero_tangent_operator_blocks",
+                    &UpdateArguments::zero_tangent_operator_blocks,
+                    "boolean stating if the tangent operator blocks must be "
+                    "zeroed");
   // exporting the MaterialDataManager class
   pybind11::class_<MaterialDataManagerInitializer>(
       m, "MaterialDataManagerInitializer")
@@ -152,12 +171,21 @@ void declareMaterialDataManager(pybind11::module_& m) {
       .def_readonly("s0", &MaterialDataManager::s0)
       .def_readonly("s1", &MaterialDataManager::s1)
       .def_property_readonly("K", &MaterialDataManager_getK)
+      .def_readonly("K_stride", &MaterialDataManager::K_stride,
+                    "size of the tangent operator blocks for one integration "
+                    "point")
       .def_property_readonly("speed_of_sound",
                              &MaterialDataManager_getSpeedOfSound)
       .def("update", ptr_update)
+      .def("update", ptr_update2)
       .def("revert", ptr_revert);
   // free functions
   m.def("update", ptr_update);
+  m.def("update", ptr_update2);
   m.def("revert", ptr_revert);
+  m.def("allocatePostProcessingVariables",
+        &MaterialDataManager_allocatePostProcessingVariables,
+        "return an array able to hold the results of the given "
+        "post-processing for all the integration points");
 
 }  // end of declareMaterialDataManager

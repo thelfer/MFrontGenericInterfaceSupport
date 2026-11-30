@@ -329,6 +329,9 @@ void declareIntegrate(pybind11::module_& m) {
   MultiThreadedBehaviourIntegrationResult (*integrate_ptr5)(
       mgis::ThreadPool&, MaterialDataManager&,
       const BehaviourIntegrationOptions&, const mgis::real) = integrate;
+  BehaviourIntegrationResult (*integrate_ptr6)(
+      MaterialDataManager&, const BehaviourIntegrationOptions&,
+      const mgis::real) = integrate;
   int (*integrate_debug_ptr2)(MaterialDataManager&, const IntegrationType,
                               const mgis::real, const mgis::size_type,
                               const mgis::size_type) = integrate_debug;
@@ -342,6 +345,9 @@ void declareIntegrate(pybind11::module_& m) {
   MultiThreadedBehaviourIntegrationResult (*integrate_debug_ptr5)(
       mgis::ThreadPool&, MaterialDataManager&,
       const BehaviourIntegrationOptions&, const mgis::real) = integrate_debug;
+  BehaviourIntegrationResult (*integrate_debug_ptr6)(
+      MaterialDataManager&, const BehaviourIntegrationOptions&,
+      const mgis::real) = integrate_debug;
 
   m.def("integrate", &integrateBehaviourData1);
   m.def("integrate", &integrateBehaviourDataView);
@@ -349,12 +355,14 @@ void declareIntegrate(pybind11::module_& m) {
   m.def("integrate", integrate_ptr3);
   m.def("integrate", integrate_ptr4);
   m.def("integrate", integrate_ptr5);
+  m.def("integrate", integrate_ptr6);
   m.def("integrate_debug", &integrateDebugBehaviourData1);
   m.def("integrate_debug", &integrateDebugBehaviourDataView);
   m.def("integrate_debug", integrate_debug_ptr2);
   m.def("integrate_debug", integrate_debug_ptr3);
   m.def("integrate_debug", integrate_debug_ptr4);
   m.def("integrate_debug", integrate_debug_ptr5);
+  m.def("integrate_debug", integrate_debug_ptr6);
   m.def("executePostProcessing", BehaviourDataView_executePostProcessing);
   m.def("executePostProcessing", MaterialDataManager_executePostProcessing);
   m.def("executePostProcessing", MaterialDataManager_executePostProcessing2);

@@ -295,6 +295,10 @@ void declareBehaviourDescription(pybind11::module_ &m) {
         "i.e. is a finite strain behaviour using the standard finite strain "
         "kinematic (called F-Cauchy although the stress measure can be chosen "
         "when loading the behaviour)");
+  m.def("getTangentOperatorArraySize",
+        mgis::behaviour::getTangentOperatorArraySize,
+        "return the size of an array able to hold all the tangent operator "
+        "blocks for one integration point");
   m.def("getParameterDefaultValue", getParameterDefaultValue1);
   m.def("getIntegerParameterDefaultValue", getParameterDefaultValue2);
   m.def("getUnsignedShortParameterDefaultValue", getParameterDefaultValue3);

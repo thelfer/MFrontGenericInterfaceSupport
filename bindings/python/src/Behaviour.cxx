@@ -200,6 +200,20 @@ static mgis::behaviour::Behaviour Behaviour_loadFromDatabase2(
       o, {.name = n, .hypothesis = h, .material = m});
 }  // end of Behaviour_loadFromDatabase2
 
+static pybind11::array_t<double> Behaviour_allocateInitializeFunctionVariables(
+    const mgis::behaviour::Behaviour &b, const std::string &n) {
+  const auto v = mgis::behaviour::allocateInitializeFunctionVariables(b, n);
+  return pybind11::array_t<double>(static_cast<pybind11::ssize_t>(v.size()),
+                                   v.data());
+}  // end of Behaviour_allocateInitializeFunctionVariables
+
+static pybind11::array_t<double> Behaviour_allocatePostProcessingVariables(
+    const mgis::behaviour::Behaviour &b, const std::string &n) {
+  const auto v = mgis::behaviour::allocatePostProcessingVariables(b, n);
+  return pybind11::array_t<double>(static_cast<pybind11::ssize_t>(v.size()),
+                                   v.data());
+}  // end of Behaviour_allocatePostProcessingVariables
+
 void declareBehaviour(pybind11::module_ &m) {
   using namespace pybind11::literals;
   using mgis::behaviour::Behaviour;
@@ -280,5 +294,28 @@ void declareBehaviour(pybind11::module_ &m) {
   m.def("setParameter", setParameter1);
   m.def("setIntegerParameter", setParameter2);
   m.def("setUnsignedShortParameter", setParameter3);
+
+  m.def(
+      "getInitializeFunctionVariablesArraySize",
+      [](const Behaviour &b, const std::string &n) {
+        return mgis::behaviour::getInitializeFunctionVariablesArraySize(b, n);
+      },
+      "return the size of an array able to hold the inputs of the given "
+      "initialize function for one integration point");
+  m.def("allocateInitializeFunctionVariables",
+        &Behaviour_allocateInitializeFunctionVariables,
+        "return an array able to hold the inputs of the given initialize "
+        "function for one integration point");
+  m.def(
+      "getPostProcessingVariablesArraySize",
+      [](const Behaviour &b, const std::string &n) {
+        return mgis::behaviour::getPostProcessingVariablesArraySize(b, n);
+      },
+      "return the size of an array able to hold the results of the given "
+      "post-processing for one integration point");
+  m.def("allocatePostProcessingVariables",
+        &Behaviour_allocatePostProcessingVariables,
+        "return an array able to hold the results of the given "
+        "post-processing for one integration point");
 
 }  // end of declareBehaviour
