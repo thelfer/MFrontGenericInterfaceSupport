@@ -202,7 +202,8 @@ static void MaterialStateManager_setMaterialProperty5(
     const pybind11::object& o) {
   // a number is treated as by the overloads taking a floating point value
   if (mgis::python::mgis_is_scalar(o)) {
-    mgis::behaviour::setMaterialProperty(sm, n, pybind11::cast<mgis::real>(o));
+    mgis::behaviour::setMaterialProperty(sm, n,
+                                         mgis::python::mgis_convert_to_real(o));
     return;
   }
   setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(o));
@@ -253,7 +254,7 @@ static void MaterialStateManager_setMassDensity5(
     mgis::behaviour::MaterialStateManager& sm, const pybind11::object& o) {
   // a number is treated as by the overloads taking a floating point value
   if (mgis::python::mgis_is_scalar(o)) {
-    mgis::behaviour::setMassDensity(sm, pybind11::cast<mgis::real>(o));
+    mgis::behaviour::setMassDensity(sm, mgis::python::mgis_convert_to_real(o));
     return;
   }
   setMassDensity(sm, mgis::python::mgis_convert_to_span(o));
@@ -311,8 +312,8 @@ static void MaterialStateManager_setExternalStateVariable5(
     const pybind11::object& o) {
   // a number is treated as by the overloads taking a floating point value
   if (mgis::python::mgis_is_scalar(o)) {
-    mgis::behaviour::setExternalStateVariable(sm, n,
-                                              pybind11::cast<mgis::real>(o));
+    mgis::behaviour::setExternalStateVariable(
+        sm, n, mgis::python::mgis_convert_to_real(o));
     return;
   }
   setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(o));

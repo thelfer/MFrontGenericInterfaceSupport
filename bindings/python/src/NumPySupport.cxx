@@ -124,6 +124,15 @@ namespace mgis::python {
             0);
   }  // end of mgis_is_scalar
 
+  mgis::real mgis_convert_to_real(const pybind11::object& o) {
+    try {
+      return pybind11::cast<mgis::real>(o);
+    } catch (const pybind11::cast_error&) {
+      throw pybind11::type_error(
+          "the given number can't be converted to a floating point value");
+    }
+  }  // end of mgis_convert_to_real
+
   std::shared_ptr<void> mgis_make_owner(pybind11::object o) {
     return std::shared_ptr<void>(new pybind11::object(std::move(o)),
                                  [](void* const p) {

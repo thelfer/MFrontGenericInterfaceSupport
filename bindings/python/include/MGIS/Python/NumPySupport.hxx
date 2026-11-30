@@ -126,6 +126,14 @@ namespace mgis::python {
    */
   bool mgis_is_scalar(const pybind11::object&);
   /*!
+   * \return the value of the given number
+   * \param[in] o: object for which `mgis_is_scalar` is true
+   * \note a number without floating point value (a complex, a too large
+   * integer) raises a `TypeError`, as given to a function taking a floating
+   * point value
+   */
+  mgis::real mgis_convert_to_real(const pybind11::object&);
+  /*!
    * \return an object owning the given python object, to be shared with the
    * `C++` object using the memory of this python object: the python object is
    * released when the last copy of the owner is destroyed, which may be done

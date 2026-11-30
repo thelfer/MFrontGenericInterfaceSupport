@@ -97,6 +97,9 @@ class ArgumentsCheckTest(unittest.TestCase):
         # the size of the arrays would overflow
         self.assertRaises(RuntimeError, mgis_bv.MaterialStateManager, b,
                           2**64 // 6 + 1)
+        # a number without floating point value
+        self.assertRaises(TypeError, mgis_bv.setExternalStateVariable, s,
+                          'Temperature', 1j)
 
     def test_size_of_a_function(self):
         try:
