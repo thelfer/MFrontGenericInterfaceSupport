@@ -91,6 +91,12 @@ namespace mgis::python {
                                              const mgis::size_type,
                                              pybind11::handle);
 
+  /*!
+   * \return a view of the values of the given array, which is only valid as
+   * long as this array: an object converted for the call shall be held by the
+   * caller as long as the view is used.
+   * \param[in] a: one dimensional and contiguous array
+   */
   std::span<mgis::real> mgis_convert_to_span(const pybind11::array_t<double>&);
   /*!
    * \brief convert an object into an array holding the buffer exported by this
@@ -101,19 +107,11 @@ namespace mgis::python {
   pybind11::array_t<double> mgis_convert_to_array_without_copy(
       const pybind11::object&);
   /*!
-   * \brief convert an object in which values are written into a span.
-   * Contrary to `mgis_convert_to_span`, an exception is thrown if the object
-   * is converted into a copy, in which the written values would be lost, or
-   * if the object is read-only.
-   * \param[in] o: object
-   */
-  std::span<mgis::real> mgis_convert_to_mutable_span(const pybind11::object&);
-  /*!
    * \brief convert an object in which values are written into an array holding
    * the buffer exported by this object, if any. Contrary to the object, this
    * array protects the values from a reallocation.
-   * An exception is thrown if the object is converted into a copy, or if the
-   * object is read-only.
+   * An exception is thrown if the object is converted into a copy, in which
+   * the written values would be lost, or if the object is read-only.
    * \param[in] o: object
    */
   pybind11::array_t<double> mgis_convert_to_mutable_array(

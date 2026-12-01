@@ -109,11 +109,6 @@ namespace mgis::python {
     return a;
   }  // end of mgis_convert_to_mutable_array
 
-  std::span<mgis::real> mgis_convert_to_mutable_span(
-      const pybind11::object& o) {
-    return mgis_convert_to_span(mgis_convert_to_mutable_array(o));
-  }  // end of mgis_convert_to_mutable_span
-
   bool mgis_is_scalar(const pybind11::object& o) {
     if (pybind11::isinstance<pybind11::float_>(o) ||
         pybind11::isinstance<pybind11::int_>(o)) {

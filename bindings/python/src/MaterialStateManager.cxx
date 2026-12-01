@@ -337,8 +337,10 @@ static void MaterialStateManager_extractInternalStateVariable(
     const pybind11::object& o,
     const mgis::behaviour::MaterialStateManager& s,
     const std::string& n) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
   mgis::behaviour::extractInternalStateVariable(
-      mgis::python::mgis_convert_to_mutable_span(o), s, n);
+      mgis::python::mgis_convert_to_span(a), s, n);
 }  // end of MaterialStateManager_extractInternalStateVariable
 
 void declareMaterialStateManager(pybind11::module_&);
