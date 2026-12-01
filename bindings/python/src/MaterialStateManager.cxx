@@ -349,7 +349,6 @@ void declareMaterialStateManager(pybind11::module_& m) {
   using mgis::behaviour::Behaviour;
   using mgis::behaviour::MaterialStateManager;
   using mgis::behaviour::MaterialStateManagerInitializer;
-  // documentation of the overloads taking a storage mode
   // pointers to free functions to disambiguate the function resolution
   bool (*isMaterialPropertyDefined_ptr)(const MaterialStateManager&,
                                         std::string_view) =
@@ -390,6 +389,7 @@ void declareMaterialStateManager(pybind11::module_& m) {
   // documentation of the overloads taking an array without storage mode
   const auto* const local_storage_doc =
       "the values of the given array are copied (local storage)";
+  // documentation of the overloads taking a storage mode
   const auto* const storage_mode_doc =
       "with EXTERNAL_STORAGE, the given array is used without copy: it must "
       "be a contiguous array of float64 values, writable unless the update "

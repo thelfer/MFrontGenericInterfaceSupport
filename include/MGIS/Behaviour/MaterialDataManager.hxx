@@ -201,8 +201,7 @@ namespace mgis::behaviour {
      */
     void allocateArrayOfSpeedOfSounds();
     /*!
-     * \brief use an externally allocated memory to store the tangent operator
-     * blocks.
+     * \brief use an externally allocated memory to store the speed of sound.
      *
      * \param[in] m: memory view
      * \param[in] o: object owning the memory, if any. The manager shares this
@@ -215,9 +214,9 @@ namespace mgis::behaviour {
     void useExternalArrayOfSpeedOfSounds(std::span<real>,
                                          std::shared_ptr<void> = {});
     /*!
-     * \brief release the memory associated with the tangent operator blocks.
+     * \brief release the memory associated with the speed of sound.
      *
-     * If the memory associated with the tangent operator blocks was handled
+     * If the memory associated with the speed of sound was handled
      * internally, this memory is freed.
      * If an external memory buffer was used, reference to this buffer is
      * removed, and its owner is released, if any.

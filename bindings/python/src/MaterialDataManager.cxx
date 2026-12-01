@@ -108,7 +108,7 @@ void declareMaterialDataManager(pybind11::module_& m) {
   // exporting the UpdateArguments class
   pybind11::class_<UpdateArguments>(m, "UpdateArguments")
       .def(pybind11::init([](const bool b) { return UpdateArguments{b}; }),
-           "zero_tangent_operator_blocks"_a = true)
+           pybind11::arg("zero_tangent_operator_blocks").none(false) = true)
       .def_readonly("zero_tangent_operator_blocks",
                     &UpdateArguments::zero_tangent_operator_blocks,
                     "boolean stating if the tangent operator blocks must be "
