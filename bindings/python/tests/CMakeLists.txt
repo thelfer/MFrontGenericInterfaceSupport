@@ -10,6 +10,13 @@ if(NOT CMAKE_CONFIGURATION_TYPES)
     COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:py_mgis_behaviour>" "mgis/$<TARGET_FILE_NAME:py_mgis_behaviour>"
     COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:py_mgis_model>" "mgis/$<TARGET_FILE_NAME:py_mgis_model>"
     )
+  if(enable-mgis-function)
+    add_custom_command(
+    TARGET mgis_python_bindings_checkfiles POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE:py_mgis_function>" "mgis/$<TARGET_FILE_NAME:py_mgis_function>"
+      )
+    add_dependencies(mgis_python_bindings_checkfiles py_mgis_function)
+  endif(enable-mgis-function)
 endif(NOT CMAKE_CONFIGURATION_TYPES)
 add_dependencies(mgis_python_bindings_checkfiles py_mgis_behaviour)
 add_dependencies(build-tests mgis_python_bindings_checkfiles)

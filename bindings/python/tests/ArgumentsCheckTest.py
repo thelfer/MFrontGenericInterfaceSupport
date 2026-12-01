@@ -58,6 +58,7 @@ class ArgumentsCheckTest(unittest.TestCase):
         K = array.array('d', [0.] * (n * 36))
         i.bindTangentOperator(K)
         m = mgis_bv.MaterialDataManager(b, n, i)
+        del i
         self.assertRaises(BufferError, K.extend, extra)
 
     def test_external_array_released(self):
@@ -105,8 +106,7 @@ class ArgumentsCheckTest(unittest.TestCase):
         try:
             import mgis.function as mgis_fct
         except ImportError:
-            # MGIS built without enable-mgis-function
-            return
+            self.skipTest("MGIS built without enable-mgis-function")
         # the number of values would overflow
         self.assertRaises(RuntimeError, mgis_fct.BasicFunction, 2**61 + 1, 8)
 
