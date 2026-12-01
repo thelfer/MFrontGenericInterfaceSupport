@@ -146,18 +146,21 @@ namespace mgis::python {
    */
   pybind11::object mgis_make_base(const std::shared_ptr<void>&);
   /*!
-   * \brief convert an object given to an initializer, in which values are
-   * written after the call, into a span. The converted array is held by the
-   * given owner, which replaces the previous one.
+   * \brief bind an object given to an initializer, in which values are
+   * written after the call. The converted array is held by the given owner.
+   * The previous owner is released once the view is replaced, as its release
+   * may run python code using the initializer.
    *
-   * Contrary to `mgis_convert_to_mutable_span`, an exception is thrown if the
-   * object is empty, as an empty array means that no array is given to the
-   * initializer, so the object would be silently ignored.
+   * An exception is thrown if the object is empty, as an empty array means
+   * that no array is given to the initializer, so the object would be
+   * silently ignored.
+   * \param[out] view: view of the values of the converted array
+   * \param[in, out] owner: owner of the converted array
    * \param[in] o: object
-   * \param[out] owner: owner of the converted array
    */
-  std::span<mgis::real> mgis_convert_to_bound_span(const pybind11::object&,
-                                                   std::shared_ptr<void>&);
+  void mgis_bind_array(std::span<mgis::real>&,
+                       std::shared_ptr<void>&,
+                       const pybind11::object&);
 
 }  // end of namespace mgis::python
 

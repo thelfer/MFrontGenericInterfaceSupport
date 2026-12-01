@@ -23,14 +23,13 @@ void declareMaterialDataManager(pybind11::module_&);
 static void MaterialDataManagerInitializer_bindTangentOperator(
     mgis::behaviour::MaterialDataManagerInitializer& i,
     const pybind11::object& K) {
-  i.K = mgis::python::mgis_convert_to_bound_span(K, i.K_owner);
+  mgis::python::mgis_bind_array(i.K, i.K_owner, K);
 }  // end of MaterialDataManagerInitializer_bindTangentOperator
 
 static void MaterialDataManagerInitializer_bindSpeedOfSound(
     mgis::behaviour::MaterialDataManagerInitializer& i,
     const pybind11::object& vs) {
-  i.speed_of_sound =
-      mgis::python::mgis_convert_to_bound_span(vs, i.speed_of_sound_owner);
+  mgis::python::mgis_bind_array(i.speed_of_sound, i.speed_of_sound_owner, vs);
 }  // end of MaterialDataManagerInitializer_bindSpeedOfSound
 
 static void MaterialDataManager_useExternalArrayOfTangentOperatorBlocks(

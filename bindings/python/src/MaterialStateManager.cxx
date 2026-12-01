@@ -23,35 +23,34 @@
 static void MaterialStateManagerInitializer_bindGradients(
     mgis::behaviour::MaterialStateManagerInitializer& i,
     const pybind11::object& o) {
-  i.gradients = mgis::python::mgis_convert_to_bound_span(o, i.gradients_owner);
+  mgis::python::mgis_bind_array(i.gradients, i.gradients_owner, o);
 }  // end of MaterialStateManagerInitializer_bindGradients
 
 static void MaterialStateManagerInitializer_bindThermodynamicForces(
     mgis::behaviour::MaterialStateManagerInitializer& i,
     const pybind11::object& o) {
-  i.thermodynamic_forces =
-      mgis::python::mgis_convert_to_bound_span(o, i.thermodynamic_forces_owner);
+  mgis::python::mgis_bind_array(i.thermodynamic_forces,
+                                i.thermodynamic_forces_owner, o);
 }  // end of MaterialStateManagerInitializer_bindThermodynamicForces
 
 static void MaterialStateManagerInitializer_bindInternalStateVariables(
     mgis::behaviour::MaterialStateManagerInitializer& i,
     const pybind11::object& o) {
-  i.internal_state_variables = mgis::python::mgis_convert_to_bound_span(
-      o, i.internal_state_variables_owner);
+  mgis::python::mgis_bind_array(i.internal_state_variables,
+                                i.internal_state_variables_owner, o);
 }  // end of MaterialStateManagerInitializer_bindInternalStateVariables
 
 static void MaterialStateManagerInitializer_bindStoredEnergies(
     mgis::behaviour::MaterialStateManagerInitializer& i,
     const pybind11::object& o) {
-  i.stored_energies =
-      mgis::python::mgis_convert_to_bound_span(o, i.stored_energies_owner);
+  mgis::python::mgis_bind_array(i.stored_energies, i.stored_energies_owner, o);
 }  // end of MaterialStateManagerInitializer_bindStoredEnergies
 
 static void MaterialStateManagerInitializer_bindDissipatedEnergies(
     mgis::behaviour::MaterialStateManagerInitializer& i,
     const pybind11::object& o) {
-  i.dissipated_energies =
-      mgis::python::mgis_convert_to_bound_span(o, i.dissipated_energies_owner);
+  mgis::python::mgis_bind_array(i.dissipated_energies,
+                                i.dissipated_energies_owner, o);
 }  // end of MaterialStateManagerInitializer_bindDissipatedEnergies
 
 /*!

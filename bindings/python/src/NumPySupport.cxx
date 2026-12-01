@@ -145,8 +145,9 @@ namespace mgis::python {
     return c;
   }  // end of mgis_make_base
 
-  std::span<mgis::real> mgis_convert_to_bound_span(
-      const pybind11::object& o, std::shared_ptr<void>& owner) {
+  void mgis_bind_array(std::span<mgis::real>& view,
+                       std::shared_ptr<void>& owner,
+                       const pybind11::object& o) {
     const auto a = mgis_convert_to_mutable_array(o);
     const auto values = mgis_convert_to_span(a);
     if (values.empty()) {
@@ -154,9 +155,10 @@ namespace mgis::python {
           "convert_to_span: an empty array can't be bound "
           "(it would be silently ignored)");
     }
-    // the array holds the export of the buffer of the object
-    owner = mgis_make_owner(a);
-    return values;
-  }  // end of mgis_convert_to_bound_span
+    // the array holds the export of the buffer of the object. The previous
+    // owner is released at the end of this function, once the view is replaced
+    const auto previous = std::exchange(owner, mgis_make_owner(a));
+    view = values;
+  }  // end of mgis_bind_array
 
 }  // end of namespace mgis::python
