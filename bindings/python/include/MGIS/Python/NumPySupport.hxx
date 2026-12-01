@@ -101,7 +101,7 @@ namespace mgis::python {
   /*!
    * \brief convert an object into an array holding the buffer exported by this
    * object, if any. An exception is thrown if the object is converted into a
-   * copy.
+   * copy, unless it is empty.
    * \param[in] o: object
    */
   pybind11::array_t<double> mgis_convert_to_array_without_copy(

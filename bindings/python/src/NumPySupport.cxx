@@ -80,7 +80,9 @@ namespace mgis::python {
         (i.strides[0] != static_cast<pybind11::ssize_t>(sizeof(double)))) {
       mgis::raise("convert_to_span: expected a contiguous array");
     }
-    if (reinterpret_cast<std::uintptr_t>(i.ptr) % alignof(double) != 0) {
+    // the address of an empty array is not meaningful
+    if ((i.size != 0) &&
+        (reinterpret_cast<std::uintptr_t>(i.ptr) % alignof(double) != 0)) {
       mgis::raise("convert_to_span: expected an aligned array");
     }
     return {static_cast<double*>(i.ptr), static_cast<mgis_size_type>(i.size)};
@@ -89,10 +91,12 @@ namespace mgis::python {
   pybind11::array_t<double> mgis_convert_to_array_without_copy(
       const pybind11::object& o) {
     auto a = pybind11::array_t<double>(o);
-    // the values written in a converted copy would be lost
-    if ((!a.is(o)) && (!pybind11::module_::import("numpy")
-                            .attr("may_share_memory")(a, o)
-                            .cast<bool>())) {
+    // the values written in a converted copy would be lost. Two empty arrays
+    // never share memory.
+    if ((!a.is(o)) && (a.size() != 0) &&
+        (!pybind11::module_::import("numpy")
+              .attr("may_share_memory")(a, o)
+              .cast<bool>())) {
       mgis::raise(
           "convert_to_span: expected an array of float64 values "
           "(the object is converted into a copy, which can't be used)");
