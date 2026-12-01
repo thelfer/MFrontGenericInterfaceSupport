@@ -39,11 +39,15 @@ static mgis::real MaterialProperty_call(
       mp.fct(&s, args.data(), static_cast<mgis::size_type>(args.size()),
              MGIS_MATERIALPROPERTY_NONE_POLICY);
   if (s.status < 0) {
-    // the message may fill the buffer
+    // the message may fill the buffer and be truncated inside a character
     const auto e = std::find(std::begin(s.msg), std::end(s.msg), '\0');
-    mgis::raise("the evaluation of the material property '" +
-                mp.material_property +
-                "' failed: " + std::string(std::begin(s.msg), e));
+    const auto msg =
+        pybind11::bytes("the evaluation of the material property '" +
+                        mp.material_property +
+                        "' failed: " + std::string(std::begin(s.msg), e))
+            .attr("decode")("utf-8", "replace");
+    PyErr_SetObject(PyExc_RuntimeError, msg.ptr());
+    throw pybind11::error_already_set();
   }
   return r;
 }  // end of MaterialProperty_call
