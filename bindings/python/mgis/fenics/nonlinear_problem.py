@@ -7,6 +7,7 @@ MFrontNonlinearProblem and MFrontOptimisation classes
 Laboratoire Navier (ENPC,IFSTTAR,CNRS UMR 8205)
 @email: jeremy.bleyer@enpc.f
 """
+import numbers
 from dolfin import *
 from .utils import *
 from .gradient_flux import *
@@ -247,7 +248,7 @@ class AbstractNonlinearProblem:
         ----------
         name : str
             Name of the MFront external state variable to be registered.
-        expression : UFL expression, `dolfin.Constant`, float
+        expression : UFL expression, `dolfin.Constant`, real number
             Expression corresponding to the external state variable
         """
         pos = self.material.get_external_state_variable_names().index(name)
@@ -256,8 +257,8 @@ class AbstractNonlinearProblem:
         if vtype != mgis_bv.VariableType.Scalar:
             raise NotImplementedError(
                 "Only scalar external state variables are handled")
-        if type(expression) == float:
-            expression = Constant(expression)
+        if isinstance(expression, numbers.Real):
+            expression = Constant(float(expression))
         self.state_variables["external"].update(
             {name: Var(self.u, expression, name, self.material.hypothesis)})
 
