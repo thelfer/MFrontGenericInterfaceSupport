@@ -192,6 +192,10 @@ void declareBehaviourDescription(pybind11::module_ &m) {
       .value("FINITESTRAINKINEMATIC_Eto_PK1",
              BehaviourDescription::Kinematic::FINITESTRAINKINEMATIC_ETO_PK1)
       .value("FiniteStrainKinematic_Eto_PK1",
+             BehaviourDescription::Kinematic::FINITESTRAINKINEMATIC_ETO_PK1)
+      // spelling of the C++ enumerator, declared last so that the name of the
+      // value is unchanged
+      .value("FINITESTRAINKINEMATIC_ETO_PK1",
              BehaviourDescription::Kinematic::FINITESTRAINKINEMATIC_ETO_PK1);
   // wrapping the Behaviour class
   pybind11::class_<BehaviourDescription>(m, "BehaviourDescription")
@@ -262,12 +266,12 @@ void declareBehaviourDescription(pybind11::module_ &m) {
       .def_readonly("params", &BehaviourDescription::params,
                     "list of parameters")
       .def_readonly("parameters", &BehaviourDescription::params,
-                    "list of parameters (same as the `params` property")
+                    "list of parameters (same as the `params` property)")
       .def_readonly("iparams", &BehaviourDescription::iparams,
                     "list of integer parameters")
       .def_readonly(
           "integer_parameters", &BehaviourDescription::iparams,
-          "list of integer parameters (same as the `integer_params` property")
+          "list of integer parameters (same as the `iparams` property)")
       .def_readonly("usparams", &BehaviourDescription::usparams,
                     "list of unsigned short parameters")
       .def_readonly(
@@ -295,6 +299,10 @@ void declareBehaviourDescription(pybind11::module_ &m) {
         "i.e. is a finite strain behaviour using the standard finite strain "
         "kinematic (called F-Cauchy although the stress measure can be chosen "
         "when loading the behaviour)");
+  m.def("getTangentOperatorArraySize",
+        mgis::behaviour::getTangentOperatorArraySize,
+        "return the size of an array able to hold all the tangent operator "
+        "blocks for one integration point");
   m.def("getParameterDefaultValue", getParameterDefaultValue1);
   m.def("getIntegerParameterDefaultValue", getParameterDefaultValue2);
   m.def("getUnsignedShortParameterDefaultValue", getParameterDefaultValue3);

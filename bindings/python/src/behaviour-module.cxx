@@ -13,6 +13,7 @@
  */
 
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
 
 // forward declarations
 void declareHypothesis(pybind11::module_&);
@@ -28,6 +29,10 @@ void declareIntegrate(pybind11::module_&);
 void declareFiniteStrainSupport(pybind11::module_&);
 
 PYBIND11_MODULE(behaviour, m) {
+  // the numpy support of pybind11 is initialized here: before pybind11 2.12,
+  // its initialization by the first use of an array may hang if several
+  // python threads trigger it
+  [[maybe_unused]] const auto a = pybind11::array_t<double>{};
   declareHypothesis(m);
   declareVariable(m);
   declareBehaviourDescription(m);

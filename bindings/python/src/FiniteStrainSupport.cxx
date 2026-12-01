@@ -25,7 +25,9 @@ static void py_convertFiniteStrainStress(
     pybind11::object o,
     const mgis::behaviour::MaterialDataManager& m,
     const mgis::behaviour::FiniteStrainStress t) {
-  auto s = mgis::python::mgis_convert_to_mutable_span(o);
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  auto s = mgis::python::mgis_convert_to_span(a);
   mgis::behaviour::convertFiniteStrainStress(s, m, t);
 }  // end of py_py_convertFiniteStrainStress
 
@@ -33,7 +35,9 @@ static void py_convertFiniteStrainTangentOperator(
     pybind11::object o,
     const mgis::behaviour::MaterialDataManager& m,
     const mgis::behaviour::FiniteStrainTangentOperator t) {
-  auto K = mgis::python::mgis_convert_to_mutable_span(o);
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  auto K = mgis::python::mgis_convert_to_span(a);
   mgis::behaviour::convertFiniteStrainTangentOperator(K, m, t);
 }  // end of py_py_convertFiniteStrainTangentOperator
 

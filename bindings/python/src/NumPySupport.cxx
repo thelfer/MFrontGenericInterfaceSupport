@@ -12,7 +12,8 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
-#include <iostream>
+#include <cstdint>
+#include <utility>
 #include "MGIS/Raise.hxx"
 #include "MGIS/Python/NumPySupport.hxx"
 
@@ -28,15 +29,6 @@ namespace mgis::python {
                                              pybind11::handle base) {
     auto view = std::span<double>(v);
     return wrapInNumPyArray(view, base);
-  }  // end of wrapInNumPyArray
-
-  pybind11::array_t<double> wrapInNumPyArray(
-      std::variant<std::span<double>, std::vector<double>>& v,
-      pybind11::handle base) {
-    if (std::holds_alternative<std::vector<double>>(v)) {
-      return wrapInNumPyArray(std::get<std::vector<double>>(v), base);
-    }
-    return wrapInNumPyArray(std::get<std::span<double>>(v), base);
   }  // end of wrapInNumPyArray
 
   pybind11::array_t<double> wrapInNumPyArray(std::span<double>& v,
@@ -55,16 +47,6 @@ namespace mgis::python {
                                              pybind11::handle base) {
     auto view = std::span<double>(v);
     return wrapInNumPyArray(view, nc, base);
-  }  // end of wrapInNumPyArray
-
-  pybind11::array_t<double> wrapInNumPyArray(
-      std::variant<std::span<double>, std::vector<double>>& v,
-      const size_type nc,
-      pybind11::handle base) {
-    if (std::holds_alternative<std::vector<double>>(v)) {
-      return wrapInNumPyArray(std::get<std::vector<double>>(v), nc, base);
-    }
-    return wrapInNumPyArray(std::get<std::span<double>>(v), nc, base);
   }  // end of wrapInNumPyArray
 
   pybind11::array_t<double> wrapInNumPyArray(std::span<double>& v,
@@ -88,17 +70,6 @@ namespace mgis::python {
     return wrapInNumPyArray(view, nl, nc, base);
   }  // end of wrapInNumPyArray
 
-  pybind11::array_t<double> wrapInNumPyArray(
-      std::variant<std::span<double>, std::vector<double>>& v,
-      const size_type nl,
-      const size_type nc,
-      pybind11::handle base) {
-    if (std::holds_alternative<std::vector<double>>(v)) {
-      return wrapInNumPyArray(std::get<std::vector<double>>(v), nl, nc, base);
-    }
-    return wrapInNumPyArray(std::get<std::span<double>>(v), nl, nc, base);
-  }  // end of wrapInNumPyArray
-
   std::span<mgis::real> mgis_convert_to_span(
       const pybind11::array_t<double>& o) {
     const auto i = o.request();
@@ -109,24 +80,89 @@ namespace mgis::python {
         (i.strides[0] != static_cast<pybind11::ssize_t>(sizeof(double)))) {
       mgis::raise("convert_to_span: expected a contiguous array");
     }
+    // the address of an empty array is not meaningful
+    if ((i.size != 0) &&
+        (reinterpret_cast<std::uintptr_t>(i.ptr) % alignof(double) != 0)) {
+      mgis::raise("convert_to_span: expected an aligned array");
+    }
     return {static_cast<double*>(i.ptr), static_cast<mgis_size_type>(i.size)};
   }  // end of mgis_convert_to_span
 
-  std::span<mgis::real> mgis_convert_to_mutable_span(
+  pybind11::array_t<double> mgis_convert_to_array_without_copy(
       const pybind11::object& o) {
-    const auto a = pybind11::array_t<double>(o);
-    // the values written in a converted copy would be lost
-    if ((!a.is(o)) && (!pybind11::module_::import("numpy")
-                            .attr("may_share_memory")(a, o)
-                            .cast<bool>())) {
+    auto a = pybind11::array_t<double>(o);
+    // the values written in a converted copy would be lost. Two empty arrays
+    // never share memory.
+    if ((!a.is(o)) && (a.size() != 0) &&
+        (!pybind11::module_::import("numpy")
+              .attr("may_share_memory")(a, o)
+              .cast<bool>())) {
       mgis::raise(
           "convert_to_span: expected an array of float64 values "
-          "(the values would be written in a converted copy)");
+          "(the object is converted into a copy, which can't be used)");
     }
+    return a;
+  }  // end of mgis_convert_to_array_without_copy
+
+  pybind11::array_t<double> mgis_convert_to_mutable_array(
+      const pybind11::object& o) {
+    auto a = mgis_convert_to_array_without_copy(o);
     if (!a.writeable()) {
       mgis::raise("convert_to_span: expected a writable array");
     }
-    return mgis_convert_to_span(a);
-  }  // end of mgis_convert_to_mutable_span
+    return a;
+  }  // end of mgis_convert_to_mutable_array
+
+  bool mgis_is_scalar(const pybind11::object& o) {
+    if (pybind11::isinstance<pybind11::float_>(o) ||
+        pybind11::isinstance<pybind11::int_>(o)) {
+      return true;
+    }
+    return (PyNumber_Check(o.ptr()) != 0) &&
+           (pybind11::module_::import("numpy").attr("ndim")(o).cast<int>() ==
+            0);
+  }  // end of mgis_is_scalar
+
+  mgis::real mgis_convert_to_real(const pybind11::object& o) {
+    try {
+      return pybind11::cast<mgis::real>(o);
+    } catch (const pybind11::cast_error&) {
+      throw pybind11::type_error(
+          "the given number can't be converted to a floating point value");
+    }
+  }  // end of mgis_convert_to_real
+
+  std::shared_ptr<void> mgis_make_owner(pybind11::object o) {
+    return std::shared_ptr<void>(new pybind11::object(std::move(o)),
+                                 [](void* const p) {
+                                   const pybind11::gil_scoped_acquire gil;
+                                   delete static_cast<pybind11::object*>(p);
+                                 });
+  }  // end of mgis_make_owner
+
+  pybind11::object mgis_make_base(const std::shared_ptr<void>& o) {
+    auto p = std::make_unique<std::shared_ptr<void>>(o);
+    auto c = pybind11::capsule(p.get(), [](void* const ptr) {
+      delete static_cast<std::shared_ptr<void>*>(ptr);
+    });
+    p.release();
+    return c;
+  }  // end of mgis_make_base
+
+  void mgis_bind_array(std::span<mgis::real>& view,
+                       std::shared_ptr<void>& owner,
+                       const pybind11::object& o) {
+    const auto a = mgis_convert_to_mutable_array(o);
+    const auto values = mgis_convert_to_span(a);
+    if (values.empty()) {
+      mgis::raise(
+          "convert_to_span: an empty array can't be bound "
+          "(it would be silently ignored)");
+    }
+    // the array holds the export of the buffer of the object. The previous
+    // owner is released at the end of this function, once the view is replaced
+    const auto previous = std::exchange(owner, mgis_make_owner(a));
+    view = values;
+  }  // end of mgis_bind_array
 
 }  // end of namespace mgis::python

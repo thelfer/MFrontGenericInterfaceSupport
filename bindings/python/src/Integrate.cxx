@@ -12,18 +12,57 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
+#include <string>
+#include <algorithm>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include "MGIS/Raise.hxx"
 #include "MGIS/ThreadPool.hxx"
 #include "MGIS/Behaviour/BehaviourData.hxx"
 #include "MGIS/Behaviour/MaterialDataManager.hxx"
 #include "MGIS/Behaviour/Integrate.hxx"
 #include "MGIS/Python/NumPySupport.hxx"
+#include "MGIS/Python/BehaviourDataView.hxx"
 
 void declareIntegrate(pybind11::module_&);
 
+/*!
+ * \brief check that the arrays of a behaviour data have the sizes needed by the
+ * given behaviour. The behaviours are not compared, since loading the same
+ * behaviour twice is legitimate.
+ * \param[in] d: behaviour data
+ * \param[in] b: behaviour
+ */
+static void checkBehaviourDataLayout(const mgis::behaviour::BehaviourData& d,
+                                     const mgis::behaviour::Behaviour& b) {
+  const auto check = [](const char* const n, const mgis::size_type s,
+                        const mgis::size_type e) {
+    if (s != e) {
+      mgis::raise(
+          "the behaviour data does not match the behaviour: the array of the " +
+          std::string{n} + " holds " + std::to_string(s) + " values (" +
+          std::to_string(e) + " expected)");
+    }
+  };
+  const auto h = b.hypothesis;
+  for (const auto* const s : {&d.s0, &d.s1}) {
+    check("gradients", s->gradients.size(), getArraySize(b.gradients, h));
+    check("thermodynamic forces", s->thermodynamic_forces.size(),
+          getArraySize(b.thermodynamic_forces, h));
+    check("material properties", s->material_properties.size(),
+          getArraySize(b.mps, h));
+    check("internal state variables", s->internal_state_variables.size(),
+          getArraySize(b.isvs, h));
+    check("external state variables", s->external_state_variables.size(),
+          getArraySize(b.esvs, h));
+  }
+  check("tangent operator blocks", d.K.size(),
+        std::max(getTangentOperatorArraySize(b), mgis::size_type{1}));
+}  // end of checkBehaviourDataLayout
+
 static int integrateBehaviourData1(mgis::behaviour::BehaviourData& d,
                                    const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(d, b);
   auto v = mgis::behaviour::make_view(d);
   const auto s = mgis::behaviour::integrate(v, b);
   return s;
@@ -31,23 +70,49 @@ static int integrateBehaviourData1(mgis::behaviour::BehaviourData& d,
 
 static int integrateDebugBehaviourData1(mgis::behaviour::BehaviourData& d,
                                         const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(d, b);
   auto v = mgis::behaviour::make_view(d);
   const auto s = mgis::behaviour::integrate_debug(v, b);
   return s;
 }  // end of integrateDebugBehaviourData
 
+/*!
+ * \brief check the layout of the behaviour data held by a view
+ * \param[in] v: view
+ * \param[in] b: behaviour
+ */
+static void checkBehaviourDataLayout(const mgis::python::BehaviourDataView& v,
+                                     const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(v.data.cast<const mgis::behaviour::BehaviourData&>(),
+                           b);
+}  // end of checkBehaviourDataLayout
+
+static int integrateBehaviourDataView(mgis::python::BehaviourDataView& v,
+                                      const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(v, b);
+  return mgis::behaviour::integrate(v, b);
+}  // end of integrateBehaviourDataView
+
+static int integrateDebugBehaviourDataView(
+    mgis::python::BehaviourDataView& v, const mgis::behaviour::Behaviour& b) {
+  checkBehaviourDataLayout(v, b);
+  return mgis::behaviour::integrate_debug(v, b);
+}  // end of integrateDebugBehaviourDataView
+
 static int BehaviourDataView_executeInitializeFunction(
-    mgis::behaviour::BehaviourDataView& v,
+    mgis::python::BehaviourDataView& v,
     const mgis::behaviour::Behaviour& b,
     const std::string& n) {
+  checkBehaviourDataLayout(v, b);
   return mgis::behaviour::executeInitializeFunction(v, b, n);
 }
 
 static int BehaviourDataView_executeInitializeFunction2(
-    mgis::behaviour::BehaviourDataView& v,
+    mgis::python::BehaviourDataView& v,
     const mgis::behaviour::Behaviour& b,
     const std::string& n,
     pybind11::object i) {
+  checkBehaviourDataLayout(v, b);
   // the converted array must outlive the span
   const auto a = pybind11::array_t<double>(i);
   const auto inputs = mgis::python::mgis_convert_to_span(a);
@@ -115,10 +180,13 @@ MaterialDataManager_executeInitializeFunction5(
 
 static int BehaviourDataView_executePostProcessing(
     pybind11::object o,
-    mgis::behaviour::BehaviourDataView& v,
+    mgis::python::BehaviourDataView& v,
     const mgis::behaviour::Behaviour& b,
     const std::string& n) {
-  const auto output = mgis::python::mgis_convert_to_mutable_span(o);
+  checkBehaviourDataLayout(v, b);
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  const auto output = mgis::python::mgis_convert_to_span(a);
   return mgis::behaviour::executePostProcessing(output, v, b, n);
 }
 
@@ -127,7 +195,9 @@ MaterialDataManager_executePostProcessing(
     pybind11::object o,
     mgis::behaviour::MaterialDataManager& m,
     const std::string& n) {
-  const auto output = mgis::python::mgis_convert_to_mutable_span(o);
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  const auto output = mgis::python::mgis_convert_to_span(a);
   return mgis::behaviour::executePostProcessing(output, m, n);
 }
 
@@ -138,7 +208,9 @@ MaterialDataManager_executePostProcessing2(
     const std::string& n,
     const mgis::size_type b,
     const mgis::size_type e) {
-  const auto output = mgis::python::mgis_convert_to_mutable_span(o);
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  const auto output = mgis::python::mgis_convert_to_span(a);
   return mgis::behaviour::executePostProcessing(output, m, n, b, e);
 }
 
@@ -148,9 +220,17 @@ MaterialDataManager_executePostProcessing3(
     mgis::ThreadPool& t,
     mgis::behaviour::MaterialDataManager& m,
     const std::string& n) {
-  const auto output = mgis::python::mgis_convert_to_mutable_span(o);
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  const auto output = mgis::python::mgis_convert_to_span(a);
   return mgis::behaviour::executePostProcessing(output, t, m, n);
 }
+
+static pybind11::str BehaviourIntegrationResult_getErrorMessage(
+    const mgis::behaviour::BehaviourIntegrationResult& r) {
+  // a truncated message may end in the middle of a multibyte character
+  return pybind11::bytes(r.error_message).attr("decode")("utf-8", "replace");
+}  // end of BehaviourIntegrationResult_getErrorMessage
 
 void declareIntegrate(pybind11::module_& m) {
   using namespace mgis::behaviour;
@@ -209,9 +289,12 @@ void declareIntegrate(pybind11::module_& m) {
       .def_readonly("n", &BehaviourIntegrationResult::n,
                     "number of the integration point that failed\n"
                     "or number of the last integration point \n"
-                    "that reported unreliable results")
-      .def_readonly("error_message",
-                    &BehaviourIntegrationResult::error_message);
+                    "that reported unreliable results. If no integration\n"
+                    "point failed or reported unreliable results, this is\n"
+                    "the largest value of the size type (2**64 - 1 on a\n"
+                    "64-bit system)")
+      .def_property_readonly("error_message",
+                             &BehaviourIntegrationResult_getErrorMessage);
 
   pybind11::class_<MultiThreadedBehaviourIntegrationResult>(
       m, "MultiThreadedBehaviourIntegrationResult")
@@ -242,7 +325,6 @@ void declareIntegrate(pybind11::module_& m) {
   m.def("executeInitializeFunction",
         MaterialDataManager_executeInitializeFunction5);
 
-  int (*integrate_ptr1)(BehaviourDataView&, const Behaviour&) = integrate;
   int (*integrate_ptr2)(MaterialDataManager&, const IntegrationType,
                         const mgis::real, const mgis::size_type,
                         const mgis::size_type) = integrate;
@@ -255,8 +337,9 @@ void declareIntegrate(pybind11::module_& m) {
   MultiThreadedBehaviourIntegrationResult (*integrate_ptr5)(
       mgis::ThreadPool&, MaterialDataManager&,
       const BehaviourIntegrationOptions&, const mgis::real) = integrate;
-  int (*integrate_debug_ptr1)(BehaviourDataView&, const Behaviour&) =
-      integrate_debug;
+  BehaviourIntegrationResult (*integrate_ptr6)(
+      MaterialDataManager&, const BehaviourIntegrationOptions&,
+      const mgis::real) = integrate;
   int (*integrate_debug_ptr2)(MaterialDataManager&, const IntegrationType,
                               const mgis::real, const mgis::size_type,
                               const mgis::size_type) = integrate_debug;
@@ -270,19 +353,24 @@ void declareIntegrate(pybind11::module_& m) {
   MultiThreadedBehaviourIntegrationResult (*integrate_debug_ptr5)(
       mgis::ThreadPool&, MaterialDataManager&,
       const BehaviourIntegrationOptions&, const mgis::real) = integrate_debug;
+  BehaviourIntegrationResult (*integrate_debug_ptr6)(
+      MaterialDataManager&, const BehaviourIntegrationOptions&,
+      const mgis::real) = integrate_debug;
 
   m.def("integrate", &integrateBehaviourData1);
-  m.def("integrate", integrate_ptr1);
+  m.def("integrate", &integrateBehaviourDataView);
   m.def("integrate", integrate_ptr2);
   m.def("integrate", integrate_ptr3);
   m.def("integrate", integrate_ptr4);
   m.def("integrate", integrate_ptr5);
+  m.def("integrate", integrate_ptr6);
   m.def("integrate_debug", &integrateDebugBehaviourData1);
-  m.def("integrate_debug", integrate_debug_ptr1);
+  m.def("integrate_debug", &integrateDebugBehaviourDataView);
   m.def("integrate_debug", integrate_debug_ptr2);
   m.def("integrate_debug", integrate_debug_ptr3);
   m.def("integrate_debug", integrate_debug_ptr4);
   m.def("integrate_debug", integrate_debug_ptr5);
+  m.def("integrate_debug", integrate_debug_ptr6);
   m.def("executePostProcessing", BehaviourDataView_executePostProcessing);
   m.def("executePostProcessing", MaterialDataManager_executePostProcessing);
   m.def("executePostProcessing", MaterialDataManager_executePostProcessing2);

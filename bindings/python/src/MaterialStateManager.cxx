@@ -15,33 +15,42 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "MGIS/Raise.hxx"
+#include "MGIS/Context.hxx"
 #include "MGIS/Python/NumPySupport.hxx"
 #include "MGIS/Behaviour/Behaviour.hxx"
 #include "MGIS/Behaviour/MaterialStateManager.hxx"
 
 static void MaterialStateManagerInitializer_bindGradients(
-    mgis::behaviour::MaterialStateManagerInitializer& i, pybind11::object K) {
-  i.gradients = mgis::python::mgis_convert_to_mutable_span(K);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  mgis::python::mgis_bind_array(i.gradients, i.gradients_owner, o);
 }  // end of MaterialStateManagerInitializer_bindGradients
 
 static void MaterialStateManagerInitializer_bindThermodynamicForces(
-    mgis::behaviour::MaterialStateManagerInitializer& i, pybind11::object K) {
-  i.thermodynamic_forces = mgis::python::mgis_convert_to_mutable_span(K);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  mgis::python::mgis_bind_array(i.thermodynamic_forces,
+                                i.thermodynamic_forces_owner, o);
 }  // end of MaterialStateManagerInitializer_bindThermodynamicForces
 
 static void MaterialStateManagerInitializer_bindInternalStateVariables(
-    mgis::behaviour::MaterialStateManagerInitializer& i, pybind11::object K) {
-  i.internal_state_variables = mgis::python::mgis_convert_to_mutable_span(K);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  mgis::python::mgis_bind_array(i.internal_state_variables,
+                                i.internal_state_variables_owner, o);
 }  // end of MaterialStateManagerInitializer_bindInternalStateVariables
 
 static void MaterialStateManagerInitializer_bindStoredEnergies(
-    mgis::behaviour::MaterialStateManagerInitializer& i, pybind11::object K) {
-  i.stored_energies = mgis::python::mgis_convert_to_mutable_span(K);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  mgis::python::mgis_bind_array(i.stored_energies, i.stored_energies_owner, o);
 }  // end of MaterialStateManagerInitializer_bindStoredEnergies
 
 static void MaterialStateManagerInitializer_bindDissipatedEnergies(
-    mgis::behaviour::MaterialStateManagerInitializer& i, pybind11::object K) {
-  i.dissipated_energies = mgis::python::mgis_convert_to_mutable_span(K);
+    mgis::behaviour::MaterialStateManagerInitializer& i,
+    const pybind11::object& o) {
+  mgis::python::mgis_bind_array(i.dissipated_energies,
+                                i.dissipated_energies_owner, o);
 }  // end of MaterialStateManagerInitializer_bindDissipatedEnergies
 
 /*!
@@ -112,25 +121,24 @@ static pybind11::object MaterialStateManager_getDissipatedEnergies(
  * The manager keeps the address of the values, so a conversion making a copy
  * is refused. A read-only array is refused unless the values are not updated,
  * since the `update` and `revert` functions write in them.
+ * \return the converted array, which must be kept as long as the values are
+ * used since it holds the buffer exported by the given object, if any
  * \param[in] o: values
  * \param[in] p: update policy
  */
-static std::span<mgis::real> MaterialStateManager_convertExternalValues(
+static pybind11::array_t<double> MaterialStateManager_convertExternalValues(
     const pybind11::object& o,
     const mgis::behaviour::MaterialStateManager::UpdatePolicy p) {
-  const auto a = pybind11::array_t<double>(o);
-  if ((p == mgis::behaviour::MaterialStateManager::NOUPDATE) &&
-      (!a.writeable())) {
-    // a converted copy is writable: a is o or a view of o
-    return mgis::python::mgis_convert_to_span(a);
+  if (p == mgis::behaviour::MaterialStateManager::NOUPDATE) {
+    return mgis::python::mgis_convert_to_array_without_copy(o);
   }
-  return mgis::python::mgis_convert_to_mutable_span(o);
+  return mgis::python::mgis_convert_to_mutable_array(o);
 }  // end of MaterialStateManager_convertExternalValues
 
 /*!
  * \return the clean-up hook of values stored externally by a material state
  * manager: the hook holds a reference to the given object and releases it.
- * \param[in] o: object owning the values
+ * \param[in] o: converted array of the values
  */
 static std::function<void()> MaterialStateManager_makeExternalStorageHook(
     pybind11::object o) {
@@ -162,11 +170,11 @@ static void MaterialStateManager_setMaterialProperty3(
     const pybind11::object& o,
     const mgis::behaviour::MaterialStateManager::StorageMode s) {
   if (s == mgis::behaviour::MaterialStateManager::EXTERNAL_STORAGE) {
-    setMaterialProperty(sm, n,
-                        MaterialStateManager_convertExternalValues(
-                            o, mgis::behaviour::MaterialStateManager::UPDATE),
-                        s, mgis::behaviour::MaterialStateManager::UPDATE,
-                        MaterialStateManager_makeExternalStorageHook(o));
+    const auto a = MaterialStateManager_convertExternalValues(
+        o, mgis::behaviour::MaterialStateManager::UPDATE);
+    setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(a), s,
+                        mgis::behaviour::MaterialStateManager::UPDATE,
+                        MaterialStateManager_makeExternalStorageHook(a));
     return;
   }
   setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(o), s);
@@ -179,12 +187,26 @@ static void MaterialStateManager_setMaterialProperty4(
     const mgis::behaviour::MaterialStateManager::StorageMode s,
     const mgis::behaviour::MaterialStateManager::UpdatePolicy b) {
   if (s == mgis::behaviour::MaterialStateManager::EXTERNAL_STORAGE) {
-    setMaterialProperty(sm, n, MaterialStateManager_convertExternalValues(o, b),
-                        s, b, MaterialStateManager_makeExternalStorageHook(o));
+    const auto a = MaterialStateManager_convertExternalValues(o, b);
+    setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(a), s, b,
+                        MaterialStateManager_makeExternalStorageHook(a));
     return;
   }
   setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(o), s, b);
 }  // end of MaterialStateManager_setMaterialProperty
+
+static void MaterialStateManager_setMaterialProperty5(
+    mgis::behaviour::MaterialStateManager& sm,
+    const std::string& n,
+    const pybind11::object& o) {
+  // a number is treated as by the overloads taking a floating point value
+  if (mgis::python::mgis_is_scalar(o)) {
+    mgis::behaviour::setMaterialProperty(sm, n,
+                                         mgis::python::mgis_convert_to_real(o));
+    return;
+  }
+  setMaterialProperty(sm, n, mgis::python::mgis_convert_to_span(o));
+}  // end of MaterialStateManager_setMaterialProperty5
 
 static void MaterialStateManager_setMassDensity(
     mgis::behaviour::MaterialStateManager& s, const mgis::real v) {
@@ -203,11 +225,11 @@ static void MaterialStateManager_setMassDensity3(
     const pybind11::object& o,
     const mgis::behaviour::MaterialStateManager::StorageMode s) {
   if (s == mgis::behaviour::MaterialStateManager::EXTERNAL_STORAGE) {
-    setMassDensity(sm,
-                   MaterialStateManager_convertExternalValues(
-                       o, mgis::behaviour::MaterialStateManager::UPDATE),
-                   s, mgis::behaviour::MaterialStateManager::UPDATE,
-                   MaterialStateManager_makeExternalStorageHook(o));
+    const auto a = MaterialStateManager_convertExternalValues(
+        o, mgis::behaviour::MaterialStateManager::UPDATE);
+    setMassDensity(sm, mgis::python::mgis_convert_to_span(a), s,
+                   mgis::behaviour::MaterialStateManager::UPDATE,
+                   MaterialStateManager_makeExternalStorageHook(a));
     return;
   }
   setMassDensity(sm, mgis::python::mgis_convert_to_span(o), s);
@@ -219,12 +241,23 @@ static void MaterialStateManager_setMassDensity4(
     const mgis::behaviour::MaterialStateManager::StorageMode s,
     const mgis::behaviour::MaterialStateManager::UpdatePolicy b) {
   if (s == mgis::behaviour::MaterialStateManager::EXTERNAL_STORAGE) {
-    setMassDensity(sm, MaterialStateManager_convertExternalValues(o, b), s, b,
-                   MaterialStateManager_makeExternalStorageHook(o));
+    const auto a = MaterialStateManager_convertExternalValues(o, b);
+    setMassDensity(sm, mgis::python::mgis_convert_to_span(a), s, b,
+                   MaterialStateManager_makeExternalStorageHook(a));
     return;
   }
   setMassDensity(sm, mgis::python::mgis_convert_to_span(o), s, b);
 }  // end of MaterialStateManager_setMassDensity4
+
+static void MaterialStateManager_setMassDensity5(
+    mgis::behaviour::MaterialStateManager& sm, const pybind11::object& o) {
+  // a number is treated as by the overloads taking a floating point value
+  if (mgis::python::mgis_is_scalar(o)) {
+    mgis::behaviour::setMassDensity(sm, mgis::python::mgis_convert_to_real(o));
+    return;
+  }
+  setMassDensity(sm, mgis::python::mgis_convert_to_span(o));
+}  // end of MaterialStateManager_setMassDensity5
 
 static void MaterialStateManager_setExternalStateVariable(
     mgis::behaviour::MaterialStateManager& s,
@@ -247,12 +280,11 @@ static void MaterialStateManager_setExternalStateVariable3(
     const pybind11::object& o,
     const mgis::behaviour::MaterialStateManager::StorageMode s) {
   if (s == mgis::behaviour::MaterialStateManager::EXTERNAL_STORAGE) {
-    setExternalStateVariable(
-        sm, n,
-        MaterialStateManager_convertExternalValues(
-            o, mgis::behaviour::MaterialStateManager::UPDATE),
-        s, mgis::behaviour::MaterialStateManager::UPDATE,
-        MaterialStateManager_makeExternalStorageHook(o));
+    const auto a = MaterialStateManager_convertExternalValues(
+        o, mgis::behaviour::MaterialStateManager::UPDATE);
+    setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(a), s,
+                             mgis::behaviour::MaterialStateManager::UPDATE,
+                             MaterialStateManager_makeExternalStorageHook(a));
     return;
   }
   setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(o), s);
@@ -265,13 +297,50 @@ static void MaterialStateManager_setExternalStateVariable4(
     const mgis::behaviour::MaterialStateManager::StorageMode s,
     const mgis::behaviour::MaterialStateManager::UpdatePolicy b) {
   if (s == mgis::behaviour::MaterialStateManager::EXTERNAL_STORAGE) {
-    setExternalStateVariable(
-        sm, n, MaterialStateManager_convertExternalValues(o, b), s, b,
-        MaterialStateManager_makeExternalStorageHook(o));
+    const auto a = MaterialStateManager_convertExternalValues(o, b);
+    setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(a), s, b,
+                             MaterialStateManager_makeExternalStorageHook(a));
     return;
   }
   setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(o), s, b);
 }  // end of MaterialStateManager_setExternalStateVariable4
+
+static void MaterialStateManager_setExternalStateVariable5(
+    mgis::behaviour::MaterialStateManager& sm,
+    const std::string& n,
+    const pybind11::object& o) {
+  // a number is treated as by the overloads taking a floating point value
+  if (mgis::python::mgis_is_scalar(o)) {
+    mgis::behaviour::setExternalStateVariable(
+        sm, n, mgis::python::mgis_convert_to_real(o));
+    return;
+  }
+  setExternalStateVariable(sm, n, mgis::python::mgis_convert_to_span(o));
+}  // end of MaterialStateManager_setExternalStateVariable5
+
+static void MaterialStateManager_unsetMaterialProperty(
+    mgis::behaviour::MaterialStateManager& s, const std::string& n) {
+  auto ctx = mgis::Context{};
+  mgis::behaviour::unsetMaterialProperty(ctx, s, n) |
+      ctx.getThrowingFailureHandler();
+}  // end of MaterialStateManager_unsetMaterialProperty
+
+static void MaterialStateManager_unsetExternalStateVariable(
+    mgis::behaviour::MaterialStateManager& s, const std::string& n) {
+  auto ctx = mgis::Context{};
+  mgis::behaviour::unsetExternalStateVariable(ctx, s, n) |
+      ctx.getThrowingFailureHandler();
+}  // end of MaterialStateManager_unsetExternalStateVariable
+
+static void MaterialStateManager_extractInternalStateVariable(
+    const pybind11::object& o,
+    const mgis::behaviour::MaterialStateManager& s,
+    const std::string& n) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(o);
+  mgis::behaviour::extractInternalStateVariable(
+      mgis::python::mgis_convert_to_span(a), s, n);
+}  // end of MaterialStateManager_extractInternalStateVariable
 
 void declareMaterialStateManager(pybind11::module_&);
 
@@ -280,6 +349,46 @@ void declareMaterialStateManager(pybind11::module_& m) {
   using mgis::behaviour::Behaviour;
   using mgis::behaviour::MaterialStateManager;
   using mgis::behaviour::MaterialStateManagerInitializer;
+  // pointers to free functions to disambiguate the function resolution
+  bool (*isMaterialPropertyDefined_ptr)(const MaterialStateManager&,
+                                        std::string_view) =
+      &mgis::behaviour::isMaterialPropertyDefined;
+  bool (*isMaterialPropertyUniform_ptr)(const MaterialStateManager&,
+                                        std::string_view) =
+      &mgis::behaviour::isMaterialPropertyUniform;
+  bool (*isMassDensityDefined_ptr)(const MaterialStateManager&) =
+      &mgis::behaviour::isMassDensityDefined;
+  bool (*isMassDensityUniform_ptr)(const MaterialStateManager&) =
+      &mgis::behaviour::isMassDensityUniform;
+  bool (*isExternalStateVariableDefined_ptr)(const MaterialStateManager&,
+                                             std::string_view) =
+      &mgis::behaviour::isExternalStateVariableDefined;
+  bool (*isExternalStateVariableUniform_ptr)(const MaterialStateManager&,
+                                             std::string_view) =
+      &mgis::behaviour::isExternalStateVariableUniform;
+  // documentation of the functions describing the values set
+  const auto* const isMaterialPropertyDefined_doc =
+      "return true if the given material property is defined";
+  const auto* const isMaterialPropertyUniform_doc =
+      "return true if the given material property is uniform (an exception "
+      "is raised if it is not defined)";
+  const auto* const unsetMaterialProperty_doc =
+      "remove the values of the given material property, if defined";
+  const auto* const isMassDensityDefined_doc =
+      "return true if the mass density is defined";
+  const auto* const isMassDensityUniform_doc =
+      "return true if the mass density is uniform (an exception is raised if "
+      "it is not defined)";
+  const auto* const isExternalStateVariableDefined_doc =
+      "return true if the given external state variable is defined";
+  const auto* const isExternalStateVariableUniform_doc =
+      "return true if the given external state variable is uniform (an "
+      "exception is raised if it is not defined)";
+  const auto* const unsetExternalStateVariable_doc =
+      "remove the values of the given external state variable, if defined";
+  // documentation of the overloads taking an array without storage mode
+  const auto* const local_storage_doc =
+      "the values of the given array are copied (local storage)";
   // documentation of the overloads taking a storage mode
   const auto* const storage_mode_doc =
       "with EXTERNAL_STORAGE, the given array is used without copy: it must "
@@ -310,31 +419,26 @@ void declareMaterialStateManager(pybind11::module_& m) {
       m, "MaterialStateManagerInitializer")
       .def(pybind11::init<>())
       .def("bindGradients", &MaterialStateManagerInitializer_bindGradients,
-           "use the given array to store the gradients",
-           pybind11::keep_alive<1, 2>())
+           "use the given array to store the gradients")
       .def("bindThermodynamicForces",
            &MaterialStateManagerInitializer_bindThermodynamicForces,
-           "use the given array to store the thermodynamic forces",
-           pybind11::keep_alive<1, 2>())
+           "use the given array to store the thermodynamic forces")
       .def("bindInternalStateVariables",
            &MaterialStateManagerInitializer_bindInternalStateVariables,
-           "use the given array to store the internal state variables",
-           pybind11::keep_alive<1, 2>())
+           "use the given array to store the internal state variables")
       .def("bindStoredEnergies",
            &MaterialStateManagerInitializer_bindStoredEnergies,
-           "use the given array to store the stored energies",
-           pybind11::keep_alive<1, 2>())
+           "use the given array to store the stored energies")
       .def("bindDissipatedEnergies",
            &MaterialStateManagerInitializer_bindDissipatedEnergies,
-           "use the given array to store the dissipated energies",
-           pybind11::keep_alive<1, 2>());
+           "use the given array to store the dissipated energies");
   // wrapping the MaterialStateManager class
   pybind11::class_<MaterialStateManager>(m, "MaterialStateManager")
       .def(pybind11::init<const Behaviour&, const size_type>(),
            pybind11::keep_alive<1, 2>())
       .def(pybind11::init<const Behaviour&, const size_type,
                           const MaterialStateManagerInitializer&>(),
-           pybind11::keep_alive<1, 2>(), pybind11::keep_alive<1, 4>())
+           pybind11::keep_alive<1, 2>())
       .def_readonly("n", &MaterialStateManager::n)
       .def_readonly("number_of_integration_points", &MaterialStateManager::n)
       .def_property_readonly("gradients", &MaterialStateManager_getGradients)
@@ -357,12 +461,16 @@ void declareMaterialStateManager(pybind11::module_& m) {
            storage_mode_doc)
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
            storage_mode_doc)
+      .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
+           local_storage_doc)
       .def("setMassDensity", &MaterialStateManager_setMassDensity)
       .def("setMassDensity", &MaterialStateManager_setMassDensity2)
       .def("setMassDensity", &MaterialStateManager_setMassDensity3,
            storage_mode_doc)
       .def("setMassDensity", &MaterialStateManager_setMassDensity4,
            storage_mode_doc)
+      .def("setMassDensity", &MaterialStateManager_setMassDensity5,
+           local_storage_doc)
       .def("setExternalStateVariable",
            &MaterialStateManager_setExternalStateVariable)
       .def("setExternalStateVariable",
@@ -370,7 +478,26 @@ void declareMaterialStateManager(pybind11::module_& m) {
       .def("setExternalStateVariable",
            &MaterialStateManager_setExternalStateVariable3, storage_mode_doc)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable4, storage_mode_doc);
+           &MaterialStateManager_setExternalStateVariable4, storage_mode_doc)
+      .def("setExternalStateVariable",
+           &MaterialStateManager_setExternalStateVariable5, local_storage_doc)
+      .def("isMaterialPropertyDefined", isMaterialPropertyDefined_ptr,
+           isMaterialPropertyDefined_doc)
+      .def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr,
+           isMaterialPropertyUniform_doc)
+      .def("unsetMaterialProperty", &MaterialStateManager_unsetMaterialProperty,
+           unsetMaterialProperty_doc)
+      .def("isMassDensityDefined", isMassDensityDefined_ptr,
+           isMassDensityDefined_doc)
+      .def("isMassDensityUniform", isMassDensityUniform_ptr,
+           isMassDensityUniform_doc)
+      .def("isExternalStateVariableDefined", isExternalStateVariableDefined_ptr,
+           isExternalStateVariableDefined_doc)
+      .def("isExternalStateVariableUniform", isExternalStateVariableUniform_ptr,
+           isExternalStateVariableUniform_doc)
+      .def("unsetExternalStateVariable",
+           &MaterialStateManager_unsetExternalStateVariable,
+           unsetExternalStateVariable_doc);
   // free functions
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty2);
@@ -378,12 +505,16 @@ void declareMaterialStateManager(pybind11::module_& m) {
         storage_mode_doc);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
         storage_mode_doc);
+  m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
+        local_storage_doc);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity2);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity3,
         storage_mode_doc);
   m.def("setMassDensity", &MaterialStateManager_setMassDensity4,
         storage_mode_doc);
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity5,
+        local_storage_doc);
   m.def("setExternalStateVariable",
         &MaterialStateManager_setExternalStateVariable);
   m.def("setExternalStateVariable",
@@ -392,5 +523,29 @@ void declareMaterialStateManager(pybind11::module_& m) {
         &MaterialStateManager_setExternalStateVariable3, storage_mode_doc);
   m.def("setExternalStateVariable",
         &MaterialStateManager_setExternalStateVariable4, storage_mode_doc);
+  m.def("setExternalStateVariable",
+        &MaterialStateManager_setExternalStateVariable5, local_storage_doc);
+  m.def("isMaterialPropertyDefined", isMaterialPropertyDefined_ptr,
+        isMaterialPropertyDefined_doc);
+  m.def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr,
+        isMaterialPropertyUniform_doc);
+  m.def("unsetMaterialProperty", &MaterialStateManager_unsetMaterialProperty,
+        unsetMaterialProperty_doc);
+  m.def("isMassDensityDefined", isMassDensityDefined_ptr,
+        isMassDensityDefined_doc);
+  m.def("isMassDensityUniform", isMassDensityUniform_ptr,
+        isMassDensityUniform_doc);
+  m.def("isExternalStateVariableDefined", isExternalStateVariableDefined_ptr,
+        isExternalStateVariableDefined_doc);
+  m.def("isExternalStateVariableUniform", isExternalStateVariableUniform_ptr,
+        isExternalStateVariableUniform_doc);
+  m.def("unsetExternalStateVariable",
+        &MaterialStateManager_unsetExternalStateVariable,
+        unsetExternalStateVariable_doc);
+  m.def("extractInternalStateVariable",
+        &MaterialStateManager_extractInternalStateVariable,
+        "copy the values of the given internal state variable in the given "
+        "array, which must hold the values of this variable for all the "
+        "integration points");
 
 }  // end of declareMaterialStateManager

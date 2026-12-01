@@ -25,17 +25,19 @@ static void rotate_gradients_in_place_member(
     const mgis::behaviour::Behaviour &b,
     pybind11::object &g,
     pybind11::object &r) {
-  mgis::behaviour::rotateGradients(
-      mgis::python::mgis_convert_to_mutable_span(g), b,
-      mgis::python::mgis_convert_to_span(r));
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(g);
+  mgis::behaviour::rotateGradients(mgis::python::mgis_convert_to_span(a), b,
+                                   mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_gradients_in_place_member
 
 static void rotate_gradients_in_place(pybind11::object &g,
                                       const mgis::behaviour::Behaviour &b,
                                       pybind11::object &r) {
-  mgis::behaviour::rotateGradients(
-      mgis::python::mgis_convert_to_mutable_span(g), b,
-      mgis::python::mgis_convert_to_span(r));
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(g);
+  mgis::behaviour::rotateGradients(mgis::python::mgis_convert_to_span(a), b,
+                                   mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_gradients_in_place
 
 static void rotate_gradients_out_of_place_member(
@@ -43,28 +45,32 @@ static void rotate_gradients_out_of_place_member(
     pybind11::object &mg,
     pybind11::object &gg,
     pybind11::object &r) {
-  mgis::behaviour::rotateGradients(
-      mgis::python::mgis_convert_to_mutable_span(mg), b,
-      mgis::python::mgis_convert_to_span(gg),
-      mgis::python::mgis_convert_to_span(r));
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(mg);
+  mgis::behaviour::rotateGradients(mgis::python::mgis_convert_to_span(a), b,
+                                   mgis::python::mgis_convert_to_span(gg),
+                                   mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_gradients_out_of_place_member
 
 static void rotate_gradients_out_of_place(pybind11::object &mg,
                                           const mgis::behaviour::Behaviour &b,
                                           pybind11::object &gg,
                                           pybind11::object &r) {
-  mgis::behaviour::rotateGradients(
-      mgis::python::mgis_convert_to_mutable_span(mg), b,
-      mgis::python::mgis_convert_to_span(gg),
-      mgis::python::mgis_convert_to_span(r));
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(mg);
+  mgis::behaviour::rotateGradients(mgis::python::mgis_convert_to_span(a), b,
+                                   mgis::python::mgis_convert_to_span(gg),
+                                   mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_gradients_out_of_place
 
 static void rotate_thermodynamic_forces_in_place_member(
     const mgis::behaviour::Behaviour &b,
     pybind11::object &g,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(g);
   mgis::behaviour::rotateThermodynamicForces(
-      mgis::python::mgis_convert_to_mutable_span(g), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_thermodynamic_forces_in_place_member
 
@@ -72,8 +78,10 @@ static void rotate_thermodynamic_forces_in_place(
     pybind11::object &g,
     const mgis::behaviour::Behaviour &b,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(g);
   mgis::behaviour::rotateThermodynamicForces(
-      mgis::python::mgis_convert_to_mutable_span(g), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_thermodynamic_forces_in_place
 
@@ -82,8 +90,10 @@ static void rotate_thermodynamic_forces_out_of_place_member(
     pybind11::object &mg,
     pybind11::object &gg,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(mg);
   mgis::behaviour::rotateThermodynamicForces(
-      mgis::python::mgis_convert_to_mutable_span(mg), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(gg),
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_thermodynamic_forces_out_of_place_member
@@ -93,8 +103,10 @@ static void rotate_thermodynamic_forces_out_of_place(
     const mgis::behaviour::Behaviour &b,
     pybind11::object &gg,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(mg);
   mgis::behaviour::rotateThermodynamicForces(
-      mgis::python::mgis_convert_to_mutable_span(mg), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(gg),
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_thermodynamic_forces_out_of_place
@@ -103,8 +115,10 @@ static void rotate_tangent_operator_blocks_in_place_member(
     const mgis::behaviour::Behaviour &b,
     pybind11::object &g,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(g);
   mgis::behaviour::rotateTangentOperatorBlocks(
-      mgis::python::mgis_convert_to_mutable_span(g), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_tangent_operator_blocks_in_place_member
 
@@ -112,8 +126,10 @@ static void rotate_tangent_operator_blocks_in_place(
     pybind11::object &g,
     const mgis::behaviour::Behaviour &b,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(g);
   mgis::behaviour::rotateTangentOperatorBlocks(
-      mgis::python::mgis_convert_to_mutable_span(g), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_tangent_operator_blocks_in_place
 
@@ -122,8 +138,10 @@ static void rotate_tangent_operator_blocks_out_of_place_member(
     pybind11::object &mg,
     pybind11::object &gg,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(mg);
   mgis::behaviour::rotateTangentOperatorBlocks(
-      mgis::python::mgis_convert_to_mutable_span(mg), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(gg),
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_tangent_operator_blocks_out_of_place_member
@@ -133,8 +151,10 @@ static void rotate_tangent_operator_blocks_out_of_place(
     const mgis::behaviour::Behaviour &b,
     pybind11::object &gg,
     pybind11::object &r) {
+  // the converted array must outlive the span
+  const auto a = mgis::python::mgis_convert_to_mutable_array(mg);
   mgis::behaviour::rotateTangentOperatorBlocks(
-      mgis::python::mgis_convert_to_mutable_span(mg), b,
+      mgis::python::mgis_convert_to_span(a), b,
       mgis::python::mgis_convert_to_span(gg),
       mgis::python::mgis_convert_to_span(r));
 }  // end of rotate_tangent_operator_blocks_out_of_place
@@ -199,6 +219,20 @@ static mgis::behaviour::Behaviour Behaviour_loadFromDatabase2(
   return mgis::behaviour::loadFromDatabase(
       o, {.name = n, .hypothesis = h, .material = m});
 }  // end of Behaviour_loadFromDatabase2
+
+static pybind11::array_t<double> Behaviour_allocateInitializeFunctionVariables(
+    const mgis::behaviour::Behaviour &b, const std::string &n) {
+  const auto v = mgis::behaviour::allocateInitializeFunctionVariables(b, n);
+  return pybind11::array_t<double>(static_cast<pybind11::ssize_t>(v.size()),
+                                   v.data());
+}  // end of Behaviour_allocateInitializeFunctionVariables
+
+static pybind11::array_t<double> Behaviour_allocatePostProcessingVariables(
+    const mgis::behaviour::Behaviour &b, const std::string &n) {
+  const auto v = mgis::behaviour::allocatePostProcessingVariables(b, n);
+  return pybind11::array_t<double>(static_cast<pybind11::ssize_t>(v.size()),
+                                   v.data());
+}  // end of Behaviour_allocatePostProcessingVariables
 
 void declareBehaviour(pybind11::module_ &m) {
   using namespace pybind11::literals;
@@ -280,5 +314,28 @@ void declareBehaviour(pybind11::module_ &m) {
   m.def("setParameter", setParameter1);
   m.def("setIntegerParameter", setParameter2);
   m.def("setUnsignedShortParameter", setParameter3);
+
+  m.def(
+      "getInitializeFunctionVariablesArraySize",
+      [](const Behaviour &b, const std::string &n) {
+        return mgis::behaviour::getInitializeFunctionVariablesArraySize(b, n);
+      },
+      "return the size of an array able to hold the inputs of the given "
+      "initialize function for one integration point");
+  m.def("allocateInitializeFunctionVariables",
+        &Behaviour_allocateInitializeFunctionVariables,
+        "return an array able to hold the inputs of the given initialize "
+        "function for one integration point");
+  m.def(
+      "getPostProcessingVariablesArraySize",
+      [](const Behaviour &b, const std::string &n) {
+        return mgis::behaviour::getPostProcessingVariablesArraySize(b, n);
+      },
+      "return the size of an array able to hold the results of the given "
+      "post-processing for one integration point");
+  m.def("allocatePostProcessingVariables",
+        &Behaviour_allocatePostProcessingVariables,
+        "return an array able to hold the results of the given "
+        "post-processing for one integration point");
 
 }  // end of declareBehaviour

@@ -14,6 +14,7 @@
 
 #include <mutex>
 #include <thread>
+#include <utility>
 #include "MGIS/Raise.hxx"
 #ifdef MGIS_HAVE_HDF5
 #include "MGIS/Utilities/HDF5Support.hxx"
@@ -60,10 +61,11 @@ namespace mgis::behaviour {
         K_stride(getTangentOperatorArraySize(behaviour)),
         b(behaviour) {
     if (!i.K.empty()) {
-      this->useExternalArrayOfTangentOperatorBlocks(i.K);
+      this->useExternalArrayOfTangentOperatorBlocks(i.K, i.K_owner);
     }
     if (!i.speed_of_sound.empty()) {
-      this->useExternalArrayOfSpeedOfSounds(i.speed_of_sound);
+      this->useExternalArrayOfSpeedOfSounds(i.speed_of_sound,
+                                            i.speed_of_sound_owner);
     }
   }  // end of MaterialDataManager
 
@@ -103,10 +105,11 @@ namespace mgis::behaviour {
   void MaterialDataManager::releaseArrayOfTangentOperatorBlocks() {
     this->K = std::span<real>();
     this->K_values.clear();
+    this->K_owner.reset();
   }  // end of releaseArrayOfTangentOperatorBlocks
 
   void MaterialDataManager::useExternalArrayOfTangentOperatorBlocks(
-      std::span<real> m) {
+      std::span<real> m, std::shared_ptr<void> o) {
     if (m.size() != this->n * this->K_stride) {
       mgis::raise(
           "MaterialDataManager::useExternalArrayOfTangentOperatorBlocks: "
@@ -114,6 +117,7 @@ namespace mgis::behaviour {
     }
     this->releaseArrayOfTangentOperatorBlocks();
     this->K = m;
+    this->K_owner = std::move(o);
   }  // end of useExternalArrayOfTangentOperatorBlocks
 
   void MaterialDataManager::allocateArrayOfSpeedOfSounds() {
@@ -129,9 +133,11 @@ namespace mgis::behaviour {
   void MaterialDataManager::releaseArrayOfSpeedOfSounds() {
     this->speed_of_sound = std::span<real>();
     this->speed_of_sound_values.clear();
+    this->speed_of_sound_owner.reset();
   }  // end of releaseArrayOfSpeedOfSounds
 
-  void MaterialDataManager::useExternalArrayOfSpeedOfSounds(std::span<real> m) {
+  void MaterialDataManager::useExternalArrayOfSpeedOfSounds(
+      std::span<real> m, std::shared_ptr<void> o) {
     if (m.size() != this->n) {
       mgis::raise(
           "MaterialDataManager::useExternalArrayOfSpeedOfSounds: "
@@ -139,6 +145,7 @@ namespace mgis::behaviour {
     }
     this->releaseArrayOfSpeedOfSounds();
     this->speed_of_sound = m;
+    this->speed_of_sound_owner = std::move(o);
   }  // end of useExternalArrayOfSpeedOfSounds
 
   BehaviourIntegrationWorkSpace&

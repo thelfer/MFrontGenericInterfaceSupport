@@ -13,8 +13,14 @@
  */
 
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
 
 // forward declarations
 void declareFunction(pybind11::module_&);
 
-PYBIND11_MODULE(function, m) { declareFunction(m); }  // end of module function
+PYBIND11_MODULE(function, m) {
+  // the numpy support of pybind11 is initialized here (see the behaviour
+  // module)
+  [[maybe_unused]] const auto a = pybind11::array_t<double>{};
+  declareFunction(m);
+}  // end of module function
