@@ -546,7 +546,8 @@ symbol) and fills the new members of the `MaterialProperty` structure:
 - `mfront_interface`: interface of `MFront` used to generate the
   material property;
 - `batch_api_version`: version of the functions of batches of points;
-- `backend`: backend of the library (`cuda`, `hip`, `stlpar` or `sycl`);
+- `backend`: backend of the library (for instance `cuda`, `hip`, `stlpar`,
+  `sycl`, `arcane` or `kokkos`);
 - `memory_space`: memory space of the computations (`host`, `device` or
   `any`);
 - `execution_policy`: identifier of the execution policy expected by the

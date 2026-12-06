@@ -144,7 +144,7 @@ typedef struct mgis_mp_BatchData {
   /*!
    * \brief execution policy of the backend of the library, or null for the
    * default policy of the backend (see `MGIS/BackendExecutionPolicy.h`). The
-   * `sycl` backend has no default policy.
+   * `sycl` and `arcane` backends have no default policy.
    */
   const mgis_gp_AbstractBackendExecutionPolicy* execution_policy;
 } mgis_mp_BatchData;
