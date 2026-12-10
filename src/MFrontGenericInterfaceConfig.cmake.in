@@ -1,5 +1,11 @@
 @PACKAGE_INIT@
 
+set(MGIS_OPENMP_SUPPORT @enable-openmp@)
+if(MGIS_OPENMP_SUPPORT)
+  include(CMakeFindDependencyMacro)
+  find_dependency(OpenMP COMPONENTS CXX)
+endif(MGIS_OPENMP_SUPPORT)
+
 set(MGIS_FUNCTION_SUPPORT @enable-mgis-function@)
 set(MGIS_HAVE_TFEL @MGIS_HAVE_TFEL@)
 
