@@ -66,6 +66,11 @@ namespace mgis {
       if (nd != 1) {
         mgis::raise("convert_to_span: expected one dimensional array");
       }
+      if (!PyArray_ISCARRAY_RO(a)) {
+        mgis::raise(
+            "convert_to_span: expected a contiguous and aligned array "
+            "in native byte order");
+      }
       auto* const shape = PyArray_DIMS(a);
       const auto n = shape[0];
       auto* const values = static_cast<double*>(PyArray_GETPTR1(a, 0));

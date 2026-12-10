@@ -90,5 +90,16 @@ class IntegrateTest2(unittest.TestCase):
             
         pass
     
+    def test_strided_array(self):
+        lib = os.environ['MGIS_TEST_BEHAVIOURS_LIBRARY']
+        h = mgis_bv.Hypothesis.Tridimensional
+        b = mgis_bv.load(lib, 'Norton', h)
+        m = mgis_bv.MaterialDataManager(b, 100)
+        T = 293.15 * numpy.ones(200)
+        Ts = mgis_bv.MaterialStateManagerStorageMode.ExternalStorage
+        # the values of T[::2] are not contiguous
+        with self.assertRaises(Exception):
+            mgis_bv.setExternalStateVariable(m.s1, 'Temperature', T[::2], Ts)
+
 if __name__ == '__main__':
     unittest.main()
