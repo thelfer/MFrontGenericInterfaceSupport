@@ -100,9 +100,16 @@ IF(TFEL_CONFIG AND MFRONT AND MFRONT_QUERY)
       message(FATAL_ERROR "call to tfel-config failed")
   endif()
 
+  # this directory follows `LIB_SUFFIX`
+  execute_process(COMMAND ${TFEL_CONFIG} "--library-path"
+      OUTPUT_VARIABLE TFEL_LIBRARY_PATH
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      )
   foreach(lib ${tfel_libs})
-     find_library(${lib}_LIBRARY ${lib} REQUIRED
-                  HINTS ${TFELHOME} PATH_SUFFIXES bin lib)
+     find_library(${lib}_LIBRARY ${lib}
+                  HINTS ${TFEL_LIBRARY_PATH} ${TFELHOME} PATH_SUFFIXES bin lib
+                  NO_DEFAULT_PATH)
+     find_library(${lib}_LIBRARY ${lib} REQUIRED PATH_SUFFIXES bin lib)
      list(APPEND TFEL_LIBRARIES ${${lib}_LIBRARY})
   endforeach(lib)
    
