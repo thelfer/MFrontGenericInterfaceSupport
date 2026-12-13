@@ -272,11 +272,6 @@ if(enable-website)
   if(MGIS_HAVE_PANDOC)
     set(MGIS_GENERATE_WEBSITE ON)
   endif(MGIS_HAVE_PANDOC)
-  # Looking for jupyter-nbconvert
-  include(cmake/modules/jupyter-nbconvert.cmake)
-  if(MGIS_HAVE_JUPYTER_NBCONVERT)
-    set(MGIS_GENERATE_WEBSITE ON)
-  endif(MGIS_HAVE_JUPYTER_NBCONVERT)
   if(MGIS_GENERATE_WEBSITE)
     list(APPEND CPACK_COMPONENTS_ALL website)
     set(CPACK_COMPONENT_WEBSITE_DESCRIPTION
