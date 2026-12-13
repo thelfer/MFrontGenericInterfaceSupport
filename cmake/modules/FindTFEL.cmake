@@ -27,6 +27,8 @@ set(tfel_libs
 
 if(DEFINED TFEL_DIR)
   list(APPEND CMAKE_PREFIX_PATH "${TFEL_DIR}")
+  # `TFEL_DIR` is the `share/tfel/cmake` directory of the installation
+  get_filename_component(TFEL_DIR_PREFIX "${TFEL_DIR}/../../.." ABSOLUTE)
  endif()
 
 if(DEFINED ENV{TFELHOME})
@@ -41,7 +43,10 @@ endif()
 foreach(tool mfront tfel-check tfel-config mfront-query)
     string(TOUPPER ${tool} toolVar)
     string(REPLACE "-" "_" toolVar ${toolVar})
-    find_program(${toolVar} ${tool} HINTS ${TFELHOME} PATH_SUFFIXES bin)
+    # `TFELHOME` and `TFEL_DIR` come before `CMAKE_PREFIX_PATH` and the `PATH`
+    find_program(${toolVar} ${tool} HINTS ${TFELHOME} ${TFEL_DIR_PREFIX}
+                 PATH_SUFFIXES bin NO_DEFAULT_PATH)
+    find_program(${toolVar} ${tool} PATH_SUFFIXES bin)
 endforeach()
 
 IF(TFEL_CONFIG AND MFRONT AND MFRONT_QUERY)
