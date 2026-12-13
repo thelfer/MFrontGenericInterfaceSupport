@@ -27,6 +27,14 @@ if((NOT DEFINED CMAKE_INSTALL_RPATH) AND ("${isSystemDir}" STREQUAL "-1"))
   set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib${LIB_SUFFIX}")
 endif()
 
+# component of the files installed without one (libraries, headers,
+# cmake packages), on which the bindings depend. It is required in the
+# installers, as the default component of cmake is.
+set(CMAKE_INSTALL_DEFAULT_COMPONENT_NAME mgis)
+set(CPACK_COMPONENT_MGIS_REQUIRED ON)
+set(CPACK_COMPONENT_MGIS_DESCRIPTION
+  "Contains the MGIS libraries, headers and cmake packages")
+
 # enable tests
 option(enable-testing "" ON)
 
@@ -92,7 +100,6 @@ if(enable-python-bindings)
   message(STATUS "Numpy header path     ${Python_NumPy_INCLUDE_DIRS}")
   # pybind11
   find_package(pybind11 CONFIG REQUIRED)
-  list(APPEND CPACK_COMPONENTS_ALL python_bindings)
   set(CPACK_COMPONENT_PYTHON_BINDINGS_DESCRIPTION
     "Contains the python bindings for MGIS")
   set(CPACK_COMPONENT_PYTHON_BINDINGS_DEPENDS mgis)
@@ -137,6 +144,9 @@ if(enable-julia-bindings)
   set(_CMAKE_CXX_STANDARD "${CMAKE_CXX_STANDARD}")
   find_package(JlCxx REQUIRED)
   set(CMAKE_CXX_STANDARD "${_CMAKE_CXX_STANDARD}")
+  set(CPACK_COMPONENT_JULIA_BINDINGS_DESCRIPTION
+    "Contains the julia bindings for MGIS")
+  set(CPACK_COMPONENT_JULIA_BINDINGS_DEPENDS mgis)
 endif(enable-julia-bindings)
 
 # HDF5 support (optional)
@@ -254,7 +264,6 @@ if(enable-doxygen-doc)
       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
       COMMENT "Generating API documentation with Doxygen" VERBATIM)
     add_dependencies(doc doc-html)
-    list(APPEND CPACK_COMPONENTS_ALL doxygen)
     set(CPACK_COMPONENT_DOXYGEN_DESCRIPTION
       "Contains MGIS' doxygen documentation")
     set(MGIS_GENERATE_DOXYGEN ON)
@@ -273,7 +282,6 @@ if(enable-website)
     set(MGIS_GENERATE_WEBSITE ON)
   endif(MGIS_HAVE_PANDOC)
   if(MGIS_GENERATE_WEBSITE)
-    list(APPEND CPACK_COMPONENTS_ALL website)
     set(CPACK_COMPONENT_WEBSITE_DESCRIPTION
       "Contains the MGIS web site")
   endif(MGIS_GENERATE_WEBSITE)
