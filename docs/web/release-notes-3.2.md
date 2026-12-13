@@ -341,7 +341,7 @@ variables shall be set for `MGIS` to work properly: `MGISHOME`, `PATH`,
 directory (refered to `<install_prefix>` in the following):
 
 - `<install_prefix>/share/mgis/env/env.sh` for `UNIX` systems and the
-  `bash` shell. This file shall be used as follows:
+  `bash` and `zsh` shells. This file shall be used as follows:
 
   ~~~~{.sh}
   $ source <install_prefix>/share/mgis/env/env.sh
