@@ -27,6 +27,8 @@ set(tfel_libs
 
 if(DEFINED TFEL_DIR)
   list(APPEND CMAKE_PREFIX_PATH "${TFEL_DIR}")
+  # `TFEL_DIR` is the `share/tfel/cmake` directory of the installation
+  get_filename_component(TFEL_DIR_PREFIX "${TFEL_DIR}/../../.." ABSOLUTE)
  endif()
 
 if(DEFINED ENV{TFELHOME})
@@ -41,7 +43,10 @@ endif()
 foreach(tool mfront tfel-check tfel-config mfront-query)
     string(TOUPPER ${tool} toolVar)
     string(REPLACE "-" "_" toolVar ${toolVar})
-    find_program(${toolVar} ${tool} HINTS ${TFELHOME} PATH_SUFFIXES bin)
+    # `TFELHOME` and `TFEL_DIR` come before `CMAKE_PREFIX_PATH` and the `PATH`
+    find_program(${toolVar} ${tool} HINTS ${TFELHOME} ${TFEL_DIR_PREFIX}
+                 PATH_SUFFIXES bin NO_DEFAULT_PATH)
+    find_program(${toolVar} ${tool} PATH_SUFFIXES bin)
 endforeach()
 
 IF(TFEL_CONFIG AND MFRONT AND MFRONT_QUERY)
@@ -78,7 +83,6 @@ IF(TFEL_CONFIG AND MFRONT AND MFRONT_QUERY)
   string(REPLACE " " ";" TFEL_VERSION ${TFEL_VERSION_FULL})
   list(GET TFEL_VERSION 1 TFEL_VERSION)
   
-  set(TFEL_PYTHON_BINDINGS OFF)
   execute_process(COMMAND ${TFEL_CONFIG} "--python-version"
       RESULT_VARIABLE TFEL_PYTHON_BINDINGS
       OUTPUT_VARIABLE TFEL_PYTHON_VERSION
@@ -87,6 +91,8 @@ IF(TFEL_CONFIG AND MFRONT AND MFRONT_QUERY)
   )
   if(TFEL_PYTHON_BINDINGS EQUAL 0)
       set(TFEL_PYTHON_BINDINGS ON)
+  else()
+      set(TFEL_PYTHON_BINDINGS OFF)
   endif()
   
   execute_process(COMMAND ${TFEL_CONFIG} "--include-path"
@@ -99,9 +105,16 @@ IF(TFEL_CONFIG AND MFRONT AND MFRONT_QUERY)
       message(FATAL_ERROR "call to tfel-config failed")
   endif()
 
+  # this directory follows `LIB_SUFFIX`
+  execute_process(COMMAND ${TFEL_CONFIG} "--library-path"
+      OUTPUT_VARIABLE TFEL_LIBRARY_PATH
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      )
   foreach(lib ${tfel_libs})
-     find_library(${lib}_LIBRARY ${lib} REQUIRED
-                  HINTS ${TFELHOME} PATH_SUFFIXES bin lib)
+     find_library(${lib}_LIBRARY ${lib}
+                  HINTS ${TFEL_LIBRARY_PATH} ${TFELHOME} PATH_SUFFIXES bin lib
+                  NO_DEFAULT_PATH)
+     find_library(${lib}_LIBRARY ${lib} REQUIRED PATH_SUFFIXES bin lib)
      list(APPEND TFEL_LIBRARIES ${${lib}_LIBRARY})
   endforeach(lib)
    

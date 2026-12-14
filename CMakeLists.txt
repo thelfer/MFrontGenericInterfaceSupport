@@ -331,5 +331,11 @@ set(CPACK_VERBATIM_VARIABLES YES)
 if(NOT CPACK_SOURCE_GENERATOR)
   set(CPACK_SOURCE_GENERATOR "TGZ")
 endif(NOT CPACK_SOURCE_GENERATOR)
-set(CPACK_SOURCE_IGNORE_FILES "build;/\\.git/;.*~")
+# the regular expressions are compared with the absolute paths of the files
+# of `CMAKE_SOURCE_DIR`, the directory packaged by CPack: the entries of its
+# root and of the root of MGIS whose name contains "build" are ignored
+string(REGEX REPLACE "([][+.*()^$?|])" "\\\\\\1" MGIS_TOP_SOURCE_DIR_REGEX "${CMAKE_SOURCE_DIR}")
+string(REGEX REPLACE "([][+.*()^$?|])" "\\\\\\1" MGIS_SOURCE_DIR_REGEX "${PROJECT_SOURCE_DIR}")
+set(CPACK_SOURCE_IGNORE_FILES "^${MGIS_TOP_SOURCE_DIR_REGEX}/[^/]*build"
+    "^${MGIS_SOURCE_DIR_REGEX}/[^/]*build" "/\\.git/" "~$")
 include(CPack)
