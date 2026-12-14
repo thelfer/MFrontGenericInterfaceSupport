@@ -24,6 +24,11 @@ This version is meant to be used with `TFEL` Version 5.2.
 
 - `CMake` 3.20 or later is required: the configuration fails with
   `CMake` 3.10 to 3.19, which Version 3.1 accepted.
+- `clang` 14 and 15, which compiled Version 3.1, cannot compile this
+  version.
+- The files installed without component (libraries, headers, `CMake`
+  packages) are now in the component `mgis`, and no longer in
+  `Unspecified`.
 - With a multi-configuration generator (Ninja Multi-Config, Visual
   Studio, Xcode), the optimisation flags (`-O2 -DNDEBUG`, `/O2 -DNDEBUG`
   with Visual Studio) are no longer given to the `Debug` configuration.
@@ -739,6 +744,10 @@ assign(ctx, f | as_scalar, f2 | as_scalar);
 ## Issue 460: Build system and installation: defects with zsh, Ninja Multi-Config and several installations of TFEL
 
 For more details, see <https://github.com/thelfer/MFrontGenericInterfaceSupport/issues/460>
+
+## Issue 459: Installation and packaging: environment scripts with MGIS_SUFFIX, website without pages, CPack components, installation page
+
+For more details, see <https://github.com/thelfer/MFrontGenericInterfaceSupport/issues/459>
 
 ## Issue 455: Crash at exit when a behaviour library is the only user of a threaded runtime (libgomp)
 

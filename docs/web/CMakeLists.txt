@@ -30,30 +30,6 @@ if(MGIS_HAVE_PANDOC)
   endfunction(mgis_pandoc_generate_html_page)
 endif(MGIS_HAVE_PANDOC)
 
-if(MGIS_HAVE_JUPYTER_NBCONVERT)
-  function(mgis_jupyter_nbconvert_generate_html_page file)
-    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/${file}.ipynb
-                   ${CMAKE_CURRENT_BINARY_DIR}/${file}.ipynb COPYONLY)
-    ADD_CUSTOM_COMMAND(
-      OUTPUT    ${CMAKE_CURRENT_BINARY_DIR}/${file}.html
-      DEPENDS   ${CMAKE_CURRENT_BINARY_DIR}/${file}.ipynb
-      COMMAND   ${JUPYTER_NBCONVERT}
-      ARGS      --to html
-      ARGS      ${CMAKE_CURRENT_BINARY_DIR}/${file}.ipynb)
-    add_custom_target(${file}-html ALL DEPENDS ${file}.html)
-    add_dependencies(website ${file}-html)
-    if(MGIS_APPEND_SUFFIX)
-      install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${file}.html
-        DESTINATION share/doc/mgis-${MGIS_SUFFIX}/web
-        COMPONENT website)
-    else(MGIS_APPEND_SUFFIX)
-      install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${file}.html
-        DESTINATION share/doc/mgis/web
-        COMPONENT website)
-    endif(MGIS_APPEND_SUFFIX)
-  endfunction(mgis_jupyter_nbconvert_generate_html_page)
-endif(MGIS_HAVE_JUPYTER_NBCONVERT)
-
 add_custom_target(website)
 if(enable-website)
 add_dependencies(doc website)
@@ -107,10 +83,6 @@ if(MGIS_HAVE_PANDOC)
   mgis_pandoc_generate_html_page(mgis_fenics_monolithic_transient_thermoelasticity "--toc" "--toc-depth=3")
   mgis_pandoc_generate_html_page(mgis_fenics_polycrystal "--toc" "--toc-depth=3")
 endif(MGIS_HAVE_PANDOC)
-
-if(MGIS_HAVE_JUPYTER_NBCONVERT)
-#  mgis_jupyter_nbconvert_generate_html_page(mgis_fenics_multiphase_model)
-endif(MGIS_HAVE_JUPYTER_NBCONVERT)
 
 if(MGIS_APPEND_SUFFIX)
   install(DIRECTORY css img js mfront ipynb demos
