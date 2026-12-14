@@ -24,6 +24,12 @@ This version is meant to be used with `TFEL` Version 5.2.
 
 - `CMake` 3.20 or later is required: the configuration fails with
   `CMake` 3.10 to 3.19, which Version 3.1 accepted.
+- With a multi-configuration generator (Ninja Multi-Config, Visual
+  Studio, Xcode), the optimisation flags (`-O2 -DNDEBUG`, `/O2 -DNDEBUG`
+  with Visual Studio) are no longer given to the `Debug` configuration.
+- With `TFEL_DIR`, `cmake` runs the tools of this installation of
+  `TFEL`, unless `TFELHOME` is defined: a `TFEL` moved after its
+  installation requires `TFELHOME` in the environment.
 - The `enable-sanitize-options` option now takes the list of the
   sanitizers to enable, for instance `address;undefined`. Passing `ON`
   to this option is now an error, as most sanitizers cannot be
@@ -341,7 +347,7 @@ variables shall be set for `MGIS` to work properly: `MGISHOME`, `PATH`,
 directory (refered to `<install_prefix>` in the following):
 
 - `<install_prefix>/share/mgis/env/env.sh` for `UNIX` systems and the
-  `bash` shell. This file shall be used as follows:
+  `bash` and `zsh` shells. This file shall be used as follows:
 
   ~~~~{.sh}
   $ source <install_prefix>/share/mgis/env/env.sh
@@ -729,6 +735,10 @@ assign(ctx, f | as_scalar, f2 | as_scalar);
 > ~~~~
 
 # Issues fixed
+
+## Issue 460: Build system and installation: defects with zsh, Ninja Multi-Config and several installations of TFEL
+
+For more details, see <https://github.com/thelfer/MFrontGenericInterfaceSupport/issues/460>
 
 ## Issue 455: Crash at exit when a behaviour library is the only user of a threaded runtime (libgomp)
 
