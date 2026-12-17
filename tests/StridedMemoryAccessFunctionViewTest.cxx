@@ -18,6 +18,7 @@
 #include "MGIS/Function/BasicLinearQuadratureSpace.hxx"
 #include "MGIS/Function/StridedMemoryAccessFunctionViewBase.hxx"
 #include "MGIS/Function/Algorithms.hxx"
+#include "MGIS/Function/DataViewConcept.hxx"
 #include "MGIS/Function/TFEL/Tensors.hxx"
 
 namespace mgis::function {}  // end of namespace mgis::function
@@ -103,6 +104,7 @@ struct StridedMemoryAccessTensorViewTest final : public tfel::tests::TestCase {
     auto f = StridedMemoryAccessTensorView<BasicLinearSpace,
                                            tfel::math::stensor<2, real>>{
         space, values};
+    static_assert(DataViewConcept<decltype(f(0))>);
     auto tr = Function<BasicLinearSpace, 1>{space};
     TFEL_TESTS_ASSERT(assign(ctx, tr, f | trace));
     TFEL_TESTS_ASSERT(std::abs(tr(1) - 60) < 1e-14);

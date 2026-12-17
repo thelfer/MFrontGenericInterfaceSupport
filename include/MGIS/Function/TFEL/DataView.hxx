@@ -12,6 +12,7 @@
 #include "TFEL/Math/Forward/qt.hxx"
 #include "TFEL/Math/Array/View.hxx"
 #include "TFEL/Math/Array/ScatteredView.hxx"
+#include "TFEL/Math/Array/StridedView.hxx"
 #include "MGIS/Function/DataViewConcept.hxx"
 
 namespace mgis::function::internals {
@@ -65,6 +66,22 @@ namespace mgis::function::internals {
       ::tfel::math::MappableMathObjectUsingScatteredViewConcept MappedType,
       typename IndexingPolicyType>
   struct IsDataView<::tfel::math::ScatteredView<MappedType, IndexingPolicyType>>
+      : std::true_type {};
+
+  /*!
+   * \brief partial specialisation for `tfel::math::StridedView`, a view of
+   * a mathematical object which stores a pointer to the first component and the
+   * stride between two successive components
+   *
+   * \tparam MappedType: type of the mathematical object viewed, which must be
+   * mappable using a strided view
+   * \tparam IndexingPolicyType: policy used to address the values of the
+   * viewed object
+   */
+  template <
+      ::tfel::math::MappableMathObjectUsingScatteredViewConcept MappedType,
+      typename IndexingPolicyType>
+  struct IsDataView<::tfel::math::StridedView<MappedType, IndexingPolicyType>>
       : std::true_type {};
 
 }  // end of namespace mgis::function::internals
