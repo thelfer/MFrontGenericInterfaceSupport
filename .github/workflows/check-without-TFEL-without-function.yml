@@ -14,7 +14,10 @@ concurrency:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    # pinned: ubuntu-latest (26.04) ships CMake 4 (no FindBoost) and Boost
+    # 1.90 whose CMake config points to a nonexistent libboost_python27;
+    # the boost/python bindings of this branch fail to link with it.
+    runs-on: ubuntu-24.04
 
     steps:
     - uses: actions/checkout@v4
