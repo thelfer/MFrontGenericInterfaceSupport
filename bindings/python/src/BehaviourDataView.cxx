@@ -14,12 +14,12 @@
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
-#include "MGIS/Behaviour/BehaviourDataView.hxx"
+#include "MGIS/Python/BehaviourDataView.hxx"
 
 void declareBehaviourDataView(pybind11::module_&);
 
 void declareBehaviourDataView(pybind11::module_& m) {
-  using mgis::behaviour::BehaviourDataView;
+  using mgis::python::BehaviourDataView;
   // exporting the BehaviourData class
   pybind11::class_<BehaviourDataView>(m, "BehaviourDataView");
 }  // end of declareBehaviourData

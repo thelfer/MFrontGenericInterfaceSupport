@@ -12,6 +12,7 @@
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
 
+#include <limits>
 #include <utility>
 #include <algorithm>
 #include "MGIS/Raise.hxx"
@@ -38,6 +39,20 @@ namespace mgis::behaviour {
     return *this;
   }  // end of value
 
+  /*!
+   * \brief check that the size of an array of values per integration point
+   * can be represented
+   * \param[in] n: number of integration points
+   * \param[in] vs: number of values per integration point
+   */
+  static void checkArraySize(const size_type n, const size_type vs) {
+    if ((vs != 0) && (n > std::numeric_limits<size_type>::max() / vs)) {
+      mgis::raise(
+          "MaterialStateManager::MaterialStateManager: "
+          "too many integration points");
+    }
+  }  // end of checkArraySize
+
   MaterialStateManager::MaterialStateManager(const Behaviour& behaviour,
                                              const size_type s)
       : gradients_stride(
@@ -51,6 +66,7 @@ namespace mgis::behaviour {
     auto init = [this](std::span<mgis::real>& view,
                        std::vector<mgis::real>& values, const size_type vs) {
       constexpr const auto zero = real{0};
+      checkArraySize(this->n, vs);
       values.resize(this->n * vs, zero);
       view = std::span<mgis::real>(values);
     };
@@ -89,8 +105,10 @@ namespace mgis::behaviour {
         b(behaviour) {
     auto init = [this](std::span<mgis::real>& view,
                        std::vector<mgis::real>& values,
-                       std::span<mgis::real> evalues, const size_type vs,
+                       std::span<mgis::real> evalues,
+                       const std::shared_ptr<void>& owner, const size_type vs,
                        const char* const vn) {
+      checkArraySize(this->n, vs);
       if (evalues.empty()) {
         constexpr const auto zero = real{0};
         values.resize(this->n * vs, zero);
@@ -103,10 +121,14 @@ namespace mgis::behaviour {
               std::string(vn) + " has not been allocated properly");
         }
         view = evalues;
+        if (owner != nullptr) {
+          // the external memory lives as long as this manager
+          this->external_storage_owners.push_back(owner);
+        }
       }
     };
     init(this->gradients, this->gradients_values, i.gradients,
-         this->gradients_stride, "gradients");
+         i.gradients_owner, this->gradients_stride, "gradients");
     if ((this->b.btype == Behaviour::STANDARDFINITESTRAINBEHAVIOUR) &&
         (this->b.kinematic == Behaviour::FINITESTRAINKINEMATIC_F_CAUCHY) &&
         (i.gradients.empty())) {
@@ -117,14 +139,14 @@ namespace mgis::behaviour {
       }
     }
     init(this->thermodynamic_forces, this->thermodynamic_forces_values,
-         i.thermodynamic_forces, this->thermodynamic_forces_stride,
-         "thermodynamic forces");
+         i.thermodynamic_forces, i.thermodynamic_forces_owner,
+         this->thermodynamic_forces_stride, "thermodynamic forces");
     init(this->internal_state_variables, this->internal_state_variables_values,
-         i.internal_state_variables, this->internal_state_variables_stride,
-         "internal state variables");
+         i.internal_state_variables, i.internal_state_variables_owner,
+         this->internal_state_variables_stride, "internal state variables");
     if (b.computesStoredEnergy) {
       init(this->stored_energies, this->stored_energies_values,
-           i.stored_energies, 1u, "stored energies");
+           i.stored_energies, i.stored_energies_owner, 1u, "stored energies");
     } else {
       if (!i.stored_energies.empty()) {
         mgis::raise(
@@ -135,7 +157,8 @@ namespace mgis::behaviour {
     }
     if (b.computesDissipatedEnergy) {
       init(this->dissipated_energies, this->dissipated_energies_values,
-           i.dissipated_energies, 1u, "dissipated energies");
+           i.dissipated_energies, i.dissipated_energies_owner, 1u,
+           "dissipated energies");
     } else {
       if (!i.dissipated_energies.empty()) {
         mgis::raise(
@@ -257,10 +280,10 @@ namespace mgis::behaviour {
           "invalid number of values (expected one value or one value per "
           "integration point)");
     }
-    auto& fh = getFieldHolder(m.material_properties, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
       return setMaterialProperty(ctx, m, n, std::span<const real>{v}, s, p);
     }
+    auto& fh = getFieldHolder(m.material_properties, n);
     fh = MaterialStateManager::MutableFieldHolder{
         .value = v,
         .shall_be_updated = (p == MaterialStateManager::UPDATE),
@@ -301,15 +324,28 @@ namespace mgis::behaviour {
           "update policy must be equal to `NOUPDATE` when using a "
           "non-modifiable external storage");
     }
+    // the values are copied before the field holder is created: a failed
+    // allocation must not leave a function declared noexcept, nor declare a
+    // material property without value
+    const auto bcopy = (s == MaterialStateManager::LOCAL_STORAGE) &&
+                       (static_cast<mgis::size_type>(v.size()) == m.n);
+    auto values = std::vector<real>{};
+    if (bcopy) {
+      try {
+        values.assign(v.begin(), v.end());
+      } catch (...) {
+        return registerExceptionInErrorBacktrace(ctx);
+      }
+    }
     auto& fh = getFieldHolder(m.material_properties, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
-      if (static_cast<mgis::size_type>(v.size()) != m.n) {
+      if (!bcopy) {
         fh = MaterialStateManager::MutableFieldHolder{
             .value = v[0],
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       } else {
         fh = MaterialStateManager::MutableFieldHolder{
-            .value = std::vector<real>{v.begin(), v.end()},
+            .value = std::move(values),
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       }
     } else {
@@ -501,11 +537,11 @@ namespace mgis::behaviour {
       return ctx.registerErrorMessage(
           "setExternalStateVariable: invalid number of values");
     }
-    auto& fh = getFieldHolder(m.external_state_variables, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
       return setExternalStateVariable(ctx, m, n, std::span<const real>{v}, s,
                                       p);
     }
+    auto& fh = getFieldHolder(m.external_state_variables, n);
     fh = MaterialStateManager::MutableFieldHolder{
         .value = v,
         .shall_be_updated = (p == MaterialStateManager::UPDATE),
@@ -544,15 +580,28 @@ namespace mgis::behaviour {
           "update policy must be equal to `NOUPDATE` when using a "
           "non-modifiable external storage");
     }
+    // the values are copied before the field holder is created: a failed
+    // allocation must not leave a function declared noexcept, nor declare an
+    // external state variable without value
+    const auto bcopy =
+        (s == MaterialStateManager::LOCAL_STORAGE) && (v.size() != 1u);
+    auto values = std::vector<real>{};
+    if (bcopy) {
+      try {
+        values.assign(v.begin(), v.end());
+      } catch (...) {
+        return registerExceptionInErrorBacktrace(ctx);
+      }
+    }
     auto& fh = getFieldHolder(m.external_state_variables, n);
     if (s == MaterialStateManager::LOCAL_STORAGE) {
-      if (v.size() == 1u) {
+      if (!bcopy) {
         fh = MaterialStateManager::MutableFieldHolder{
             .value = v[0],
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       } else {
         fh = MaterialStateManager::MutableFieldHolder{
-            .value = std::vector<real>{v.begin(), v.end()},
+            .value = std::move(values),
             .shall_be_updated = (p == MaterialStateManager::UPDATE)};
       }
     } else {
@@ -659,7 +708,12 @@ namespace mgis::behaviour {
       if (to_v.size() != values.size()) {
         if ((to_v.size() * o.n == values.size()) ||
             (values.size() * o.n == to_v.size())) {
-          to_v.resize(values.size());
+          // a failed allocation must not leave a function declared noexcept
+          try {
+            to_v.resize(values.size());
+          } catch (...) {
+            return registerExceptionInErrorBacktrace(ctx);
+          }
         }
       }
       if (values.size() != to_v.size()) {
@@ -668,7 +722,11 @@ namespace mgis::behaviour {
       std::copy(values.begin(), values.end(), to_v.begin());
     } else {
       // to contains a real value, so overwrite it with a new vector
-      to = std::vector<mgis::real>(values.begin(), values.end());
+      try {
+        to = std::vector<mgis::real>(values.begin(), values.end());
+      } catch (...) {
+        return registerExceptionInErrorBacktrace(ctx);
+      }
     }
     return true;
   }

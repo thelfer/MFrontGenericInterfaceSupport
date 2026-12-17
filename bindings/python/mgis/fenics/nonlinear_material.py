@@ -13,6 +13,7 @@ from .utils import compute_on_quadrature
 import dolfin
 import subprocess
 import os
+import numbers
 
 mgis_hypothesis = {
     "plane_strain": mgis_bv.Hypothesis.PlaneStrain,
@@ -69,10 +70,8 @@ class MFrontNonlinearMaterial:
         # Loading the behaviour
         try:
             self.load_behaviour()
-        except:
-            cwd = os.getcwd()
-            install_path = "/".join(path.split("/")[:-2]) + "/"
-            os.chdir(install_path)
+        except RuntimeError:
+            install_path = os.path.dirname(os.path.dirname(path)) or "."
             print("Behaviour '{}' has not been found in '{}'.".format(
                 self.name, self.path))
             print("Attempting to compile '{}.mfront' in '{}'...".format(
@@ -80,8 +79,7 @@ class MFrontNonlinearMaterial:
             subprocess.run([
                 "mfront", "--obuild", "--interface=generic",
                 self.name + ".mfront"
-            ])
-            os.chdir(cwd)
+            ], cwd=install_path, check=True)
             self.load_behaviour()
         self.parameters = {}
         self.update_parameters(parameters)
@@ -107,7 +105,12 @@ class MFrontNonlinearMaterial:
 
     def update_parameters(self, parameters):
         for (key, value) in parameters.items():
-            self.behaviour.setParameter(key, value)
+            if key in self.behaviour.iparams:
+                self.behaviour.setIntegerParameter(key, value)
+            elif key in self.behaviour.usparams:
+                self.behaviour.setUnsignedShortParameter(key, value)
+            else:
+                self.behaviour.setParameter(key, value)
             self.parameters[key] = value
 
     def update_material_properties(self,
@@ -118,7 +121,7 @@ class MFrontNonlinearMaterial:
             self.material_properties = material_properties
         for s in [self.data_manager.s0, self.data_manager.s1]:
             for (key, value) in self.material_properties.items():
-                if type(value) in [int, float]:
+                if isinstance(value, numbers.Real):
                     mgis_bv.setMaterialProperty(s, key, value)
                 else:
                     values = compute_on_quadrature(
@@ -131,7 +134,7 @@ class MFrontNonlinearMaterial:
                                         external_state_variables):
         s = self.data_manager.s1
         for (key, value) in external_state_variables.items():
-            if type(value) in [int, float]:
+            if isinstance(value, numbers.Real):
                 mgis_bv.setExternalStateVariable(s, key, value)
             elif isinstance(value, dolfin.Constant):
                 mgis_bv.setExternalStateVariable(s, key, float(value))
@@ -159,6 +162,10 @@ class MFrontNonlinearMaterial:
         """
         if name in self.parameters:
             return self.parameters[name]
+        if name in self.behaviour.iparams:
+            return self.behaviour.getIntegerParameterDefaultValue(name)
+        if name in self.behaviour.usparams:
+            return self.behaviour.getUnsignedShortParameterDefaultValue(name)
         return self.behaviour.getParameterDefaultValue(name)
 
     def get_parameter_names(self):

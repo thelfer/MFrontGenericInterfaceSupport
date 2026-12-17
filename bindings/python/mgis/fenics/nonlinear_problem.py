@@ -7,6 +7,7 @@ MFrontNonlinearProblem and MFrontOptimisation classes
 Laboratoire Navier (ENPC,IFSTTAR,CNRS UMR 8205)
 @email: jeremy.bleyer@enpc.f
 """
+import numbers
 from dolfin import *
 from .utils import *
 from .gradient_flux import *
@@ -247,7 +248,7 @@ class AbstractNonlinearProblem:
         ----------
         name : str
             Name of the MFront external state variable to be registered.
-        expression : UFL expression, `dolfin.Constant`, float
+        expression : UFL expression, `dolfin.Constant`, real number
             Expression corresponding to the external state variable
         """
         pos = self.material.get_external_state_variable_names().index(name)
@@ -256,8 +257,8 @@ class AbstractNonlinearProblem:
         if vtype != mgis_bv.VariableType.Scalar:
             raise NotImplementedError(
                 "Only scalar external state variables are handled")
-        if type(expression) == float:
-            expression = Constant(expression)
+        if isinstance(expression, numbers.Real):
+            expression = Constant(float(expression))
         self.state_variables["external"].update(
             {name: Var(self.u, expression, name, self.material.hypothesis)})
 
@@ -438,7 +439,7 @@ class AbstractNonlinearProblem:
                 except KeyError:
                     raise KeyError(
                         "'{}' could not be found as a flux or an internal state variable."
-                    )
+                        .format(f))
             block_shape = self.flattened_block_shapes[i]
             tang_block_vals = K[:, buff:buff + block_shape].ravel()
             t.vector().set_local(tang_block_vals)
@@ -534,15 +535,20 @@ class AbstractNonlinearProblem:
             self.quadrature_degree, self.mesh,
             self.state_variables["external"])
         # integrate the behaviour
-        status = mgis_bv.integrate(
+        options = mgis_bv.BehaviourIntegrationOptions()
+        options.integration_type = self.integration_type
+        result = mgis_bv.integrate(
             self.material.data_manager,
-            self.integration_type,
+            options,
             self.dt,
             0,
             self.material.data_manager.n,
         )
-        if status == -1:
-            raise RuntimeError("behaviour integration failed")
+        if result.exit_status == -1:
+            message = "behaviour integration failed"
+            if result.error_message:
+                message += ": " + result.error_message
+            raise RuntimeError(message)
         # getting the stress and consistent tangent operator back to
         # the FEniCS world.
         self.update_fluxes()

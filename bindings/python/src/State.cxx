@@ -63,10 +63,9 @@ static void State_setMaterialProperty2(mgis::behaviour::State& s,
 static void State_setExternalStateVariable(mgis::behaviour::State& s,
                                            const std::string& n,
                                            pybind11::object v) {
-  if (pybind11::isinstance<pybind11::float_>(v)) {
-    mgis::behaviour::setExternalStateVariable(s, n, pybind11::cast<double>(v));
-  } else if (pybind11::isinstance<pybind11::int_>(v)) {
-    mgis::behaviour::setExternalStateVariable(s, n, pybind11::cast<double>(v));
+  if (mgis::python::mgis_is_scalar(v)) {
+    mgis::behaviour::setExternalStateVariable(
+        s, n, mgis::python::mgis_convert_to_real(v));
   } else {
     mgis::behaviour::setExternalStateVariable(
         s, n, mgis::python::mgis_convert_to_span(v));
@@ -77,18 +76,13 @@ static void State_setExternalStateVariable2(mgis::behaviour::State& s,
                                             const mgis::size_type o,
                                             pybind11::object v) {
   const auto ne = s.external_state_variables.size();
-  if (pybind11::isinstance<pybind11::float_>(v)) {
+  if (mgis::python::mgis_is_scalar(v)) {
     if (o >= ne) {
       mgis::raise(
           "setExternalStateVariable: invalid argument (offset out of range)");
     }
-    mgis::behaviour::setExternalStateVariable(s, o, pybind11::cast<double>(v));
-  } else if (pybind11::isinstance<pybind11::int_>(v)) {
-    if (o >= ne) {
-      mgis::raise(
-          "setExternalStateVariable: invalid argument (offset out of range)");
-    }
-    mgis::behaviour::setExternalStateVariable(s, o, pybind11::cast<double>(v));
+    mgis::behaviour::setExternalStateVariable(
+        s, o, mgis::python::mgis_convert_to_real(v));
   } else {
     // the converted array must outlive the span
     const auto a = pybind11::array_t<double>(v);

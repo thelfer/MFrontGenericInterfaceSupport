@@ -18,6 +18,12 @@
 void declareThreadPool(pybind11::module_&);
 
 void declareThreadPool(pybind11::module_& m) {
+  // a member function pointer is not used, as None would be accepted as the
+  // object
   pybind11::class_<mgis::ThreadPool>(m, "ThreadPool")
-      .def(pybind11::init<mgis::size_type>());
+      .def(pybind11::init<mgis::size_type>())
+      .def(
+          "getNumberOfThreads",
+          [](const mgis::ThreadPool& p) { return p.getNumberOfThreads(); },
+          "return the number of threads managed by the pool");
 }  // end of declareThreadPool

@@ -27,6 +27,14 @@ if((NOT DEFINED CMAKE_INSTALL_RPATH) AND ("${isSystemDir}" STREQUAL "-1"))
   set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib${LIB_SUFFIX}")
 endif()
 
+# component of the files installed without one (libraries, headers,
+# cmake packages), on which the bindings depend. It is required in the
+# installers, as the default component of cmake is.
+set(CMAKE_INSTALL_DEFAULT_COMPONENT_NAME mgis)
+set(CPACK_COMPONENT_MGIS_REQUIRED ON)
+set(CPACK_COMPONENT_MGIS_DESCRIPTION
+  "Contains the MGIS libraries, headers and cmake packages")
+
 # enable tests
 option(enable-testing "" ON)
 
@@ -92,7 +100,6 @@ if(enable-python-bindings)
   message(STATUS "Numpy header path     ${Python_NumPy_INCLUDE_DIRS}")
   # pybind11
   find_package(pybind11 CONFIG REQUIRED)
-  list(APPEND CPACK_COMPONENTS_ALL python_bindings)
   set(CPACK_COMPONENT_PYTHON_BINDINGS_DESCRIPTION
     "Contains the python bindings for MGIS")
   set(CPACK_COMPONENT_PYTHON_BINDINGS_DEPENDS mgis)
@@ -154,6 +161,9 @@ if(enable-julia-bindings)
   set(_CMAKE_CXX_STANDARD "${CMAKE_CXX_STANDARD}")
   find_package(JlCxx REQUIRED)
   set(CMAKE_CXX_STANDARD "${_CMAKE_CXX_STANDARD}")
+  set(CPACK_COMPONENT_JULIA_BINDINGS_DESCRIPTION
+    "Contains the julia bindings for MGIS")
+  set(CPACK_COMPONENT_JULIA_BINDINGS_DEPENDS mgis)
 endif(enable-julia-bindings)
 
 # HDF5 support (optional)
@@ -249,6 +259,7 @@ if(NOT disable-tfel)
   if(TFEL_FOUND)
     include(tfel)
     include(material-properties)
+    include(generic-parallel)
     include(behaviours)
   endif(TFEL_FOUND)
 endif(NOT disable-tfel)
@@ -298,7 +309,6 @@ if(enable-doxygen-doc)
       WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
       COMMENT "Generating API documentation with Doxygen" VERBATIM)
     add_dependencies(doc doc-html)
-    list(APPEND CPACK_COMPONENTS_ALL doxygen)
     set(CPACK_COMPONENT_DOXYGEN_DESCRIPTION
       "Contains MGIS' doxygen documentation")
     set(MGIS_GENERATE_DOXYGEN ON)
@@ -316,13 +326,7 @@ if(enable-website)
   if(MGIS_HAVE_PANDOC)
     set(MGIS_GENERATE_WEBSITE ON)
   endif(MGIS_HAVE_PANDOC)
-  # Looking for jupyter-nbconvert
-  include(cmake/modules/jupyter-nbconvert.cmake)
-  if(MGIS_HAVE_JUPYTER_NBCONVERT)
-    set(MGIS_GENERATE_WEBSITE ON)
-  endif(MGIS_HAVE_JUPYTER_NBCONVERT)
   if(MGIS_GENERATE_WEBSITE)
-    list(APPEND CPACK_COMPONENTS_ALL website)
     set(CPACK_COMPONENT_WEBSITE_DESCRIPTION
       "Contains the MGIS web site")
   endif(MGIS_GENERATE_WEBSITE)
@@ -379,5 +383,11 @@ set(CPACK_VERBATIM_VARIABLES YES)
 if(NOT CPACK_SOURCE_GENERATOR)
   set(CPACK_SOURCE_GENERATOR "TGZ")
 endif(NOT CPACK_SOURCE_GENERATOR)
-set(CPACK_SOURCE_IGNORE_FILES "build;/\\.git/;.*~")
+# the regular expressions are compared with the absolute paths of the files
+# of `CMAKE_SOURCE_DIR`, the directory packaged by CPack: the entries of its
+# root and of the root of MGIS whose name contains "build" are ignored
+string(REGEX REPLACE "([][+.*()^$?|])" "\\\\\\1" MGIS_TOP_SOURCE_DIR_REGEX "${CMAKE_SOURCE_DIR}")
+string(REGEX REPLACE "([][+.*()^$?|])" "\\\\\\1" MGIS_SOURCE_DIR_REGEX "${PROJECT_SOURCE_DIR}")
+set(CPACK_SOURCE_IGNORE_FILES "^${MGIS_TOP_SOURCE_DIR_REGEX}/[^/]*build"
+    "^${MGIS_SOURCE_DIR_REGEX}/[^/]*build" "/\\.git/" "~$")
 include(CPack)

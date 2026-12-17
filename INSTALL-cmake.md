@@ -53,8 +53,8 @@ Options
   `FEniCS`, usage of the `Python` bindings are encouraged.
 - `enable-julia-bindings`: compiles the `Julia` bindings. This requires
   the `CxxWrap` library to be available.
-- `enable-website`: generate the TFEL website (enabled by default if
-  pandoc is found)
+- `enable-website`: generate the MGIS website (enabled by default if
+  `pandoc` and `pandoc-crossref` are found)
 - `enable-portable-build`: do not use processor specific flags.
 - `enable-static`: compiles static libraries
 - `enable-testing`: enable compilation of tests
@@ -78,12 +78,12 @@ Options
 - `enable-cuda-algorithms`: add support for algorithms expressed in
   `CUDA` programming model.
 - `enable-hdf5-support`: enable HDF5 support for save/restore
-  operations. Note that if this support is not explicitely requested,
+  operations. Note that if this support is not explicitly requested,
   `MGIS` still tries by default to support `HDF5` but configuration will
   not fail if the `HDF5` library is not found. See
   `enable-hdf5-automatic-support` for details.
 - `enable-hdf5-automatic-support`: if set, `MGIS` tries by default to
-  support `HDF5` even if `enable-hdf5-support` is not set.
+  support `HDF5` even if `enable-hdf5-support` is not set (default=ON).
 
 `cmake` usefull variables
 =======================

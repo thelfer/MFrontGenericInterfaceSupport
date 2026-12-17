@@ -15,6 +15,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include "MGIS/Python/NumPySupport.hxx"
+#include "MGIS/Python/BehaviourDataView.hxx"
 #include "MGIS/Behaviour/Behaviour.hxx"
 #include "MGIS/Behaviour/BehaviourData.hxx"
 
@@ -30,19 +31,19 @@ static pybind11::object BehaviourData_getK(pybind11::object self) {
   return mgis::python::wrapInNumPyArray(d.K, self);
 }  // end of MaterialStateManager_getK
 
-static std::string BehaviourData_getErrorMessage(
+static pybind11::str BehaviourData_getErrorMessage(
     const mgis::behaviour::BehaviourData& d) {
   if (d.error_message == nullptr) {
     return {};
   }
-  return d.error_message;
+  // a truncated message may end in the middle of a multibyte character
+  return pybind11::bytes(d.error_message).attr("decode")("utf-8", "replace");
 }  // end of BehaviourData_getErrorMessage
 
 void declareBehaviourData(pybind11::module_& m) {
   using namespace pybind11::literals;
   using mgis::behaviour::Behaviour;
   using mgis::behaviour::BehaviourData;
-  using mgis::behaviour::BehaviourDataView;
   // pointers to free functions to disambiguate the function resolution
   void (*ptr_update)(BehaviourData&) = &mgis::behaviour::update;
   void (*ptr_revert)(BehaviourData&) = &mgis::behaviour::revert;
@@ -62,9 +63,13 @@ void declareBehaviourData(pybind11::module_& m) {
       .def("update", ptr_update)
       .def("revert", ptr_revert);
   // free functions
-  BehaviourDataView (*ptr_make_view)(BehaviourData&) =
-      &mgis::behaviour::make_view;
+  // free functions
   m.def("update", ptr_update, "data"_a);
   m.def("revert", ptr_revert, "data"_a);
-  m.def("make_view", ptr_make_view, "data"_a, pybind11::keep_alive<0, 1>());
+  // the view holds the python object of the behaviour data
+  m.def("make_view", [](BehaviourData& d) {
+    return mgis::python::BehaviourDataView{
+        {mgis::behaviour::make_view(d)},
+        pybind11::cast(&d, pybind11::return_value_policy::reference)};
+  }, "data"_a);
 }  // end of declareBehaviourData
