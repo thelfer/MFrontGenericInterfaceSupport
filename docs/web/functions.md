@@ -452,10 +452,7 @@ them.
 >
 > In Version 3.1, the `ScatteredMemoryAccessTensorView` class was named
 > `CoalescedMemoryAccessTensorView`, after the coalescence of the memory
-> accesses that a non-interleaved storage allows on GPUs. During the
-> development of Version 3.2, the `StridedMemoryAccessTensorView` class
-> was named `StridedCoalescedMemoryAccessTensorView` for the same
-> reason. Whether the memory accesses are coalesced depends on the
-> layout of the data and on the mapping of the threads to the data, not
-> on the views. The former names are deprecated (see the release notes
-> of Version 3.2).
+> accesses that a non-interleaved storage allows on GPUs. Whether the
+> memory accesses are coalesced depends on the layout of the data and on
+> the mapping of the threads to the data, not on the views. The former
+> name is deprecated (see the release notes of Version 3.2).

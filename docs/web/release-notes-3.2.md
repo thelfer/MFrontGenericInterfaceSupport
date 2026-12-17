@@ -111,10 +111,6 @@ This version is meant to be used with `TFEL` Version 5.2.
   moved or renamed are deprecated: they can still be included, but emit
   a message at compile-time. They will be removed in Version 4.0. See
   below for details.
-- The names and the headers of the views using a strided memory access
-  which were used during the development of Version 3.2
-  (`StridedCoalescedMemoryAccess...`) are deprecated in the same way.
-  See below for details.
 - The types of the members `material_properties`, `mass_density` and
   `external_state_variables` of the `MaterialStateManager` class have
   changed to allow the usage of immutable externally allocated memory.
@@ -216,10 +212,9 @@ The views of `MGIS/Function` whose components are not interleaved were
 named after an expected effect, the coalescence of the memory accesses
 on GPUs. Whether the memory accesses are coalesced depends on the layout
 of the data and on the mapping of the threads to the data, not on the
-views. Like the views of `TFEL/Math` that they return (`CoalescedView`
-and `StridedCoalescedView`, renamed `ScatteredView` and `StridedView` in
-`TFEL` Version 5.2), those views are now named after the way they access
-the memory:
+views. Like the views of `TFEL/Math` that they return (`ScatteredView`,
+formerly named `CoalescedView`, and `StridedView`), those views are now
+named after the way they access the memory:
 
 - a scattered memory access uses one memory location per component,
 - a strided memory access uses the memory location of the first
@@ -250,21 +245,14 @@ in Version 3.1.0, so that
 which `nvcc` does not support (see Issue 207): its three template
 arguments must be given.
 
-The classes using a strided memory access, introduced during the
-development of Version 3.2, were first named
-`StridedCoalescedMemoryAccessFunctionViewBase`,
-`StridedCoalescedMemoryAccessTensorView` and
-`StridedCoalescedMemoryAccessCompositeTensorsView`. Those names, and the
-`StridedCoalescedMemoryAccessCompositeTensorsViewMutableValue` and
-`StridedCoalescedMemoryAccessCompositeTensorsViewConstValue` traits, are
-also deprecated aliases of the new ones
-(`StridedMemoryAccessFunctionViewBase`, `StridedMemoryAccessTensorView`,
-`StridedMemoryAccessCompositeTensorsView`, etc.), although they were
-never part of a release: other projects already build against the
-development version.
+The classes using a strided memory access are new in Version 3.2. The
+names starting with `StridedCoalesced`, used during the development of
+this version, were never part of a release and are removed. `Coalesced`
+shall be removed from those names.
 
-The headers declaring those classes under their former paths are
-deprecated (see below). The former names will be removed in Version 4.0.
+The headers declaring the classes of Version 3.1 under their former paths
+are deprecated (see below). The names and the headers of Version 3.1 will
+be removed in Version 4.0.
 
 ## Deprecated headers of `MGIS/Function`
 
@@ -288,20 +276,9 @@ a message at compile-time. They will be removed in Version 4.0.
 - `MGIS/Function/CoalescedMemoryAccessFunctionViewBase.hxx` is replaced
   by `MGIS/Function/ScatteredMemoryAccessFunctionViewBase.hxx`.
 
-The same holds for the headers which were named after the former names
-of the views during the development of Version 3.2:
-
-- `MGIS/Function/StridedCoalescedMemoryAccessFunctionViewBase.hxx` is
-  replaced by `MGIS/Function/StridedMemoryAccessFunctionViewBase.hxx`.
-- In the `MGIS/Function/TFEL` directory,
-  `CoalescedMemoryAccessTensorView.hxx` and
-  `CoalescedMemoryAccessCompositeTensorsView.hxx` are replaced by
-  `ScatteredMemoryAccessTensorView.hxx` and
-  `ScatteredMemoryAccessCompositeTensorsView.hxx`.
-- In the same directory, `StridedCoalescedMemoryAccessTensorView.hxx`
-  and `StridedCoalescedMemoryAccessCompositeTensorsView.hxx` are
-  replaced by `StridedMemoryAccessTensorView.hxx` and
-  `StridedMemoryAccessCompositeTensorsView.hxx`.
+The headers of the `MGIS/Function/TFEL` directory named after the former
+names of the views during the development of Version 3.2 were never part
+of a release and are removed.
 
 # Documentation
 
