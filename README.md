@@ -64,6 +64,7 @@ The following bindings are under consideration:
 - Version `3.0.2` is meant to be built against `TFEL` 5.0.2
 - Version `3.0.1` is meant to be built against `TFEL` 5.0.1
 - Version `3.0` is meant to be built against `TFEL` 5.0
+- Version `2.2.3` is meant to be built against `TFEL` 4.2.6
 - Version `2.2.1` is meant to be built against `TFEL` 4.2.3
 - Version `2.2` is meant to be built against `TFEL` 4.2
 - Version `2.1` is meant to be built against `TFEL` 4.1
