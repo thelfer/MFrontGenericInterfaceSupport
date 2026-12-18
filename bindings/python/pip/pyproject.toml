@@ -79,8 +79,12 @@ archs = ["arm64"]
 environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
 # same reason as on linux: delocate shall not move the TFEL libraries,
 # which are provided by the tfel-mfront wheel, into this wheel. delocate
-# excludes libraries with -e, which matches path substrings (not globs)
-repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -v -e libTFEL -e libMTest -e libMFM -e libMFrontQuery -e libMFrontLogStream -e libMFrontProfiling -e libMFrontGenericParallelRuntime {wheel}"
+# excludes libraries with -e, which matches path substrings (not globs).
+# The python modules reference the TFEL libraries through @rpath: delocate
+# cannot resolve these references in the build environment, where the TFEL
+# libraries are found at run time through the @loader_path rpaths added by
+# setup.py, hence --ignore-missing-dependencies
+repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -v --ignore-missing-dependencies -e libTFEL -e libMTest -e libMFM -e libMFrontQuery -e libMFrontLogStream -e libMFrontProfiling -e libMFrontGenericParallelRuntime {wheel}"
 
 [tool.cibuildwheel.windows]
 archs = ["AMD64"]
