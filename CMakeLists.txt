@@ -86,11 +86,20 @@ endif(enable-fortran-bindings)
 option(enable-python-bindings "enable  python bindings support" OFF)
 
 if(enable-python-bindings)
-  find_package(Python REQUIRED COMPONENTS Interpreter Development NumPy)
+  # The legacy Development component is not used: it requires the python
+  # library (Python_LIBRARIES), which FindPython does not locate in the
+  # isolated cibuildwheel build environment. Development.Module is used
+  # instead, and Development.Embed (which requires the library) is optional.
+  # The python modules are linked through pybind11::module and do not need
+  # the python library. This mirrors the tfel-mfront package.
+  find_package(Python REQUIRED COMPONENTS Interpreter Development.Module NumPy
+               OPTIONAL_COMPONENTS Development.Embed)
   set(HAVE_PYTHON ON)
-  get_filename_component(PYTHON_LIBRARY_PATH ${Python_LIBRARIES} PATH)
-  get_filename_component(PYTHON_LIBRARY_FULL ${Python_LIBRARIES} NAME)
-  string(REGEX REPLACE "lib(.+)\\.(.+)$" "\\1" PYTHON_LIBRARY ${PYTHON_LIBRARY_FULL})
+  if(Python_LIBRARIES)
+    get_filename_component(PYTHON_LIBRARY_PATH ${Python_LIBRARIES} PATH)
+    get_filename_component(PYTHON_LIBRARY_FULL ${Python_LIBRARIES} NAME)
+    string(REGEX REPLACE "lib(.+)\\.(.+)$" "\\1" PYTHON_LIBRARY ${PYTHON_LIBRARY_FULL})
+  endif(Python_LIBRARIES)
   message(STATUS "found python          ${Python_VERSION}")
   message(STATUS "python include path   ${Python_INCLUDE_DIRS}")
   message(STATUS "python libraries path ${PYTHON_LIBRARY_PATH}")
