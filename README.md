@@ -73,7 +73,7 @@ The following bindings are under consideration:
 
 # Versions, branches
 
-- Version `3.2` is meant to be built against `TFEL` 5.2
+- Version `3.2` is meant to be built against `TFEL` 5.2.0
 - Version `3.1.1` is meant to be built against `TFEL` 5.1.1
 - Version `3.1` is meant to be built against `TFEL` 5.1
 - Version `3.0.3` is meant to be built against `TFEL` 5.0.3
@@ -98,6 +98,8 @@ The following branches are available:
 
 - The `master` branch follows the evolution of the `master` branch of
   the `TFEL` project
+- The `rliv-3.2` branch follows the evolution of the 5.2.x series of the `TFEL`
+  project.
 - The `rliv-3.1` branch follows the evolution of the 5.1.x series of the `TFEL`
   project.
 - The `rliv-3.0` branch follows the evolution of the 5.0.x series of the `TFEL`

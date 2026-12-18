@@ -18,7 +18,8 @@ eqnPrefixTemplate: "($$i$$)"
 bibliography: bibliography.bib
 ---
 
-This version is meant to be used with `TFEL` Version 5.2.
+This version is meant to be used with `TFEL` Version 5.2.0. This version
+was released on December 18, 2026.
 
 # Known incompatibilities
 
