@@ -15,7 +15,7 @@ requires = [
   "pybind11>=2.12",
   "pybind11-stubgen>=3.0",
   "numpy>=2.0",
-  "tfel-mfront==5.2.0.dev0",
+  "tfel-mfront==5.2.0",
   "patchelf; sys_platform == 'linux'",
 ]
 build-backend = "setuptools.build_meta"
@@ -27,7 +27,7 @@ description = "MFrontGenericInterfaceSupport with Python bindings"
 readme = { text = "MGIS provides a generic interface to integrate MFront generated material libraries in solvers. This package provides the MGIS library, headers and Python bindings. It depends on the tfel-mfront package, pinned to the version it was built against. A C++ compiler is required to build MFront implementations.", content-type = "text/plain" }
 authors = [{ name = "Thomas Helfer", email = "thomas.helfer@cea.fr" }]
 requires-python = ">=3.9"
-dependencies = ["numpy", "tfel-mfront==5.2.0.dev0"]
+dependencies = ["numpy", "tfel-mfront==5.2.0"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",

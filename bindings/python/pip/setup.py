@@ -40,7 +40,7 @@ mgis_sources = pip_directory.parents[2]
 # pyproject.toml cannot compute the pin, so it is written twice there, and
 # check_tfel_dependency verifies that the two pins and this constant agree.
 # Bump the three values together.
-TFEL_DEPENDENCY = "tfel-mfront==5.2.0.dev0"
+TFEL_DEPENDENCY = "tfel-mfront==5.2.0"
 
 # python code prepended to the __init__.py script of the mgis package:
 # MGISHOME, the DLL directories on windows, and the check of the version of
