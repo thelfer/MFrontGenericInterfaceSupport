@@ -345,6 +345,7 @@ static void MaterialStateManager_extractInternalStateVariable(
 void declareMaterialStateManager(pybind11::module_&);
 
 void declareMaterialStateManager(pybind11::module_& m) {
+  using namespace pybind11::literals;
   using mgis::size_type;
   using mgis::behaviour::Behaviour;
   using mgis::behaviour::MaterialStateManager;
@@ -419,18 +420,23 @@ void declareMaterialStateManager(pybind11::module_& m) {
       m, "MaterialStateManagerInitializer")
       .def(pybind11::init<>())
       .def("bindGradients", &MaterialStateManagerInitializer_bindGradients,
+           "gradients"_a,
            "use the given array to store the gradients")
       .def("bindThermodynamicForces",
            &MaterialStateManagerInitializer_bindThermodynamicForces,
+           "thermodynamic_forces"_a,
            "use the given array to store the thermodynamic forces")
       .def("bindInternalStateVariables",
            &MaterialStateManagerInitializer_bindInternalStateVariables,
+           "internal_state_variables"_a,
            "use the given array to store the internal state variables")
       .def("bindStoredEnergies",
            &MaterialStateManagerInitializer_bindStoredEnergies,
+           "stored_energies"_a,
            "use the given array to store the stored energies")
       .def("bindDissipatedEnergies",
            &MaterialStateManagerInitializer_bindDissipatedEnergies,
+           "dissipated_energies"_a,
            "use the given array to store the dissipated energies");
   // wrapping the MaterialStateManager class
   pybind11::class_<MaterialStateManager>(m, "MaterialStateManager")
@@ -455,95 +461,121 @@ void declareMaterialStateManager(pybind11::module_& m) {
                              &MaterialStateManager_getDissipatedEnergies)
       .def_property_readonly("internal_state_variables",
                              &MaterialStateManager_getInternalStateVariables)
-      .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty)
-      .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty2)
+      .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty,
+           "name"_a, "value"_a)
+      .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty2,
+           "name"_a, "value"_a, "update_policy"_a)
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty3,
+           "name"_a, "values"_a, "storage_mode"_a,
            storage_mode_doc)
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
+           "name"_a, "values"_a, "storage_mode"_a, "update_policy"_a,
            storage_mode_doc)
       .def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
-           local_storage_doc)
-      .def("setMassDensity", &MaterialStateManager_setMassDensity)
-      .def("setMassDensity", &MaterialStateManager_setMassDensity2)
-      .def("setMassDensity", &MaterialStateManager_setMassDensity3,
+           "name"_a, "values"_a, local_storage_doc)
+      .def("setMassDensity", &MaterialStateManager_setMassDensity, "value"_a)
+      .def("setMassDensity", &MaterialStateManager_setMassDensity2, "value"_a,
+           "update_policy"_a)
+      .def("setMassDensity", &MaterialStateManager_setMassDensity3, "values"_a,
+           "storage_mode"_a,
            storage_mode_doc)
-      .def("setMassDensity", &MaterialStateManager_setMassDensity4,
+      .def("setMassDensity", &MaterialStateManager_setMassDensity4, "values"_a,
+           "storage_mode"_a, "update_policy"_a,
            storage_mode_doc)
-      .def("setMassDensity", &MaterialStateManager_setMassDensity5,
+      .def("setMassDensity", &MaterialStateManager_setMassDensity5, "values"_a,
            local_storage_doc)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable)
+           &MaterialStateManager_setExternalStateVariable, "name"_a, "value"_a)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable2)
+           &MaterialStateManager_setExternalStateVariable2, "name"_a, "value"_a,
+           "update_policy"_a)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable3, storage_mode_doc)
+           &MaterialStateManager_setExternalStateVariable3, "name"_a,
+           "values"_a, "storage_mode"_a, storage_mode_doc)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable4, storage_mode_doc)
+           &MaterialStateManager_setExternalStateVariable4, "name"_a,
+           "values"_a, "storage_mode"_a, "update_policy"_a, storage_mode_doc)
       .def("setExternalStateVariable",
-           &MaterialStateManager_setExternalStateVariable5, local_storage_doc)
+           &MaterialStateManager_setExternalStateVariable5, "name"_a,
+           "values"_a, local_storage_doc)
       .def("isMaterialPropertyDefined", isMaterialPropertyDefined_ptr,
-           isMaterialPropertyDefined_doc)
+           "name"_a, isMaterialPropertyDefined_doc)
       .def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr,
-           isMaterialPropertyUniform_doc)
+           "name"_a, isMaterialPropertyUniform_doc)
       .def("unsetMaterialProperty", &MaterialStateManager_unsetMaterialProperty,
-           unsetMaterialProperty_doc)
+           "name"_a, unsetMaterialProperty_doc)
       .def("isMassDensityDefined", isMassDensityDefined_ptr,
            isMassDensityDefined_doc)
       .def("isMassDensityUniform", isMassDensityUniform_ptr,
            isMassDensityUniform_doc)
-      .def("isExternalStateVariableDefined", isExternalStateVariableDefined_ptr,
+      .def("isExternalStateVariableDefined",
+           isExternalStateVariableDefined_ptr, "name"_a,
            isExternalStateVariableDefined_doc)
       .def("isExternalStateVariableUniform", isExternalStateVariableUniform_ptr,
-           isExternalStateVariableUniform_doc)
+           "name"_a, isExternalStateVariableUniform_doc)
       .def("unsetExternalStateVariable",
-           &MaterialStateManager_unsetExternalStateVariable,
+           &MaterialStateManager_unsetExternalStateVariable, "name"_a,
            unsetExternalStateVariable_doc);
   // free functions
-  m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty);
-  m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty2);
+  m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty,
+        "state"_a, "name"_a, "value"_a);
+  m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty2,
+        "state"_a, "name"_a, "value"_a, "update_policy"_a);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty3,
+        "state"_a, "name"_a, "values"_a, "storage_mode"_a,
         storage_mode_doc);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty4,
+        "state"_a, "name"_a, "values"_a, "storage_mode"_a, "update_policy"_a,
         storage_mode_doc);
   m.def("setMaterialProperty", &MaterialStateManager_setMaterialProperty5,
-        local_storage_doc);
-  m.def("setMassDensity", &MaterialStateManager_setMassDensity);
-  m.def("setMassDensity", &MaterialStateManager_setMassDensity2);
-  m.def("setMassDensity", &MaterialStateManager_setMassDensity3,
+        "state"_a, "name"_a, "values"_a, local_storage_doc);
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity, "state"_a,
+        "value"_a);
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity2, "state"_a,
+        "value"_a, "update_policy"_a);
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity3, "state"_a,
+        "values"_a, "storage_mode"_a,
         storage_mode_doc);
-  m.def("setMassDensity", &MaterialStateManager_setMassDensity4,
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity4, "state"_a,
+        "values"_a, "storage_mode"_a, "update_policy"_a,
         storage_mode_doc);
-  m.def("setMassDensity", &MaterialStateManager_setMassDensity5,
-        local_storage_doc);
+  m.def("setMassDensity", &MaterialStateManager_setMassDensity5, "state"_a,
+        "values"_a, local_storage_doc);
   m.def("setExternalStateVariable",
-        &MaterialStateManager_setExternalStateVariable);
+        &MaterialStateManager_setExternalStateVariable, "state"_a, "name"_a,
+        "value"_a);
   m.def("setExternalStateVariable",
-        &MaterialStateManager_setExternalStateVariable2);
+        &MaterialStateManager_setExternalStateVariable2, "state"_a, "name"_a,
+        "value"_a, "update_policy"_a);
   m.def("setExternalStateVariable",
-        &MaterialStateManager_setExternalStateVariable3, storage_mode_doc);
+        &MaterialStateManager_setExternalStateVariable3, "state"_a, "name"_a,
+        "values"_a, "storage_mode"_a, storage_mode_doc);
   m.def("setExternalStateVariable",
-        &MaterialStateManager_setExternalStateVariable4, storage_mode_doc);
+        &MaterialStateManager_setExternalStateVariable4, "state"_a, "name"_a,
+        "values"_a, "storage_mode"_a, "update_policy"_a, storage_mode_doc);
   m.def("setExternalStateVariable",
-        &MaterialStateManager_setExternalStateVariable5, local_storage_doc);
+        &MaterialStateManager_setExternalStateVariable5, "state"_a, "name"_a,
+        "values"_a, local_storage_doc);
   m.def("isMaterialPropertyDefined", isMaterialPropertyDefined_ptr,
-        isMaterialPropertyDefined_doc);
-  m.def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr,
-        isMaterialPropertyUniform_doc);
+        "state"_a, "name"_a, isMaterialPropertyDefined_doc);
+  m.def("isMaterialPropertyUniform", isMaterialPropertyUniform_ptr, "state"_a,
+        "name"_a, isMaterialPropertyUniform_doc);
   m.def("unsetMaterialProperty", &MaterialStateManager_unsetMaterialProperty,
-        unsetMaterialProperty_doc);
-  m.def("isMassDensityDefined", isMassDensityDefined_ptr,
+        "state"_a, "name"_a, unsetMaterialProperty_doc);
+  m.def("isMassDensityDefined", isMassDensityDefined_ptr, "state"_a,
         isMassDensityDefined_doc);
-  m.def("isMassDensityUniform", isMassDensityUniform_ptr,
+  m.def("isMassDensityUniform", isMassDensityUniform_ptr, "state"_a,
         isMassDensityUniform_doc);
   m.def("isExternalStateVariableDefined", isExternalStateVariableDefined_ptr,
-        isExternalStateVariableDefined_doc);
+        "state"_a, "name"_a, isExternalStateVariableDefined_doc);
   m.def("isExternalStateVariableUniform", isExternalStateVariableUniform_ptr,
-        isExternalStateVariableUniform_doc);
+        "state"_a, "name"_a, isExternalStateVariableUniform_doc);
   m.def("unsetExternalStateVariable",
-        &MaterialStateManager_unsetExternalStateVariable,
+        &MaterialStateManager_unsetExternalStateVariable, "state"_a, "name"_a,
         unsetExternalStateVariable_doc);
   m.def("extractInternalStateVariable",
-        &MaterialStateManager_extractInternalStateVariable,
+        &MaterialStateManager_extractInternalStateVariable, "outputs"_a,
+        "state"_a, "name"_a,
         "copy the values of the given internal state variable in the given "
         "array, which must hold the values of this variable for all the "
         "integration points");

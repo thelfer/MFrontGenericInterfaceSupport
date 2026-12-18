@@ -53,6 +53,7 @@ static mgis::real MaterialProperty_call(
 }  // end of MaterialProperty_call
 
 void declareMaterialProperty(pybind11::module_& m) {
+  using namespace pybind11::literals;
   using mgis::material_property::MaterialProperty;
   // wrapping the MaterialProperty class
   pybind11::class_<MaterialProperty>(m, "MaterialProperty")
@@ -88,8 +89,9 @@ void declareMaterialProperty(pybind11::module_& m) {
            "inputs, in the order of `inputs`. No out of bounds policy is "
            "applied. An exception is raised if the evaluation fails.");
   // wrapping free functions
-  m.def("load", mgis::material_property::load);
+  m.def("load", mgis::material_property::load, "library"_a, "name"_a);
   m.def("isGenericParallelMaterialProperty",
-        mgis::material_property::isGenericParallelMaterialProperty);
+        mgis::material_property::isGenericParallelMaterialProperty,
+        "material_property"_a);
 
 }  // end of declareMaterialProperty

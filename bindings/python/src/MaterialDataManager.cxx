@@ -123,9 +123,10 @@ void declareMaterialDataManager(pybind11::module_& m) {
       .def_readonly("s1", &MaterialDataManagerInitializer::s1,
                     "initializer of the state at the end of the time step")
       .def("bindTangentOperator",
-           &MaterialDataManagerInitializer_bindTangentOperator,
+           &MaterialDataManagerInitializer_bindTangentOperator, "K"_a,
            "use the given array to store the tangent operator blocks")
       .def("bindSpeedOfSound", &MaterialDataManagerInitializer_bindSpeedOfSound,
+           "speed_of_sound"_a,
            "use the given array to store the speed of sounds");
   // exporting the MaterialDataManager class. A member function pointer without
   // named argument is not used, as None would be accepted as the object
@@ -146,7 +147,7 @@ void declareMaterialDataManager(pybind11::module_& m) {
           },
           "allocate the tangent operator blocks")
       .def("useExternalArrayOfTangentOperatorBlocks",
-           &MaterialDataManager_useExternalArrayOfTangentOperatorBlocks,
+           &MaterialDataManager_useExternalArrayOfTangentOperatorBlocks, "K"_a,
            "use an externally defined array to store the tangent operator "
            "blocks")
       .def(
@@ -161,6 +162,7 @@ void declareMaterialDataManager(pybind11::module_& m) {
           "allocate the array of speed of sounds")
       .def("useExternalArrayOfSpeedOfSounds",
            &MaterialDataManager_useExternalArrayOfSpeedOfSounds,
+           "speed_of_sound"_a,
            "use an externally defined array to store the speed of sounds")
       .def(
           "releaseArrayOfSpeedOfSounds",
@@ -183,11 +185,12 @@ void declareMaterialDataManager(pybind11::module_& m) {
       .def("update", ptr_update2)
       .def("revert", ptr_revert);
   // free functions
-  m.def("update", ptr_update);
-  m.def("update", ptr_update2);
-  m.def("revert", ptr_revert);
+  m.def("update", ptr_update, "manager"_a);
+  m.def("update", ptr_update2, "manager"_a, "arguments"_a);
+  m.def("revert", ptr_revert, "manager"_a);
   m.def("allocatePostProcessingVariables",
-        &MaterialDataManager_allocatePostProcessingVariables,
+        &MaterialDataManager_allocatePostProcessingVariables, "manager"_a,
+        "name"_a,
         "return an array able to hold the results of the given "
         "post-processing for all the integration points");
 

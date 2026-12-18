@@ -41,6 +41,7 @@ static pybind11::str BehaviourData_getErrorMessage(
 }  // end of BehaviourData_getErrorMessage
 
 void declareBehaviourData(pybind11::module_& m) {
+  using namespace pybind11::literals;
   using mgis::behaviour::Behaviour;
   using mgis::behaviour::BehaviourData;
   // pointers to free functions to disambiguate the function resolution
@@ -62,12 +63,13 @@ void declareBehaviourData(pybind11::module_& m) {
       .def("update", ptr_update)
       .def("revert", ptr_revert);
   // free functions
-  m.def("update", ptr_update);
-  m.def("revert", ptr_revert);
+  // free functions
+  m.def("update", ptr_update, "data"_a);
+  m.def("revert", ptr_revert, "data"_a);
   // the view holds the python object of the behaviour data
   m.def("make_view", [](BehaviourData& d) {
     return mgis::python::BehaviourDataView{
         {mgis::behaviour::make_view(d)},
         pybind11::cast(&d, pybind11::return_value_policy::reference)};
-  });
+  }, "data"_a);
 }  // end of declareBehaviourData
