@@ -7,7 +7,7 @@ string(CONCAT MFrontGenericInterfaceSupportDescription
 include(cmake/modules/mgis.cmake)
 set(MFrontGenericInterfaceSupportDevelopmentVersion ON)
 project("mfront-generic-interface"
-        VERSION 3.2.1
+        VERSION 4.0.0
         DESCRIPTION  "${MFrontGenericInterfaceSupportDescription}"
         HOMEPAGE_URL "https://thelfer.github.io/mgis/web/index.html")
 
