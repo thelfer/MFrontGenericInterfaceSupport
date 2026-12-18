@@ -179,6 +179,9 @@ def build_and_install_mgis(build_directory, install_directory, tfelhome,
         "-Denable-julia-bindings=OFF",
         "-Denable-cuda-algorithms=OFF",
         "-Denable-openmp=OFF",
+        # the parallel STL algorithms require the TBB library, which is not
+        # available in the cibuildwheel build environment
+        "-Denable-parallel-stl-algorithms=OFF",
         "-Denable-exceptions=OFF",
         "-Denable-hdf5-support=OFF",
         "-Denable-hdf5-automatic-support=OFF",
