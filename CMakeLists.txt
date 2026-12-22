@@ -109,6 +109,8 @@ if(enable-python-bindings)
   message(STATUS "Numpy header path     ${Python_NumPy_INCLUDE_DIRS}")
   # pybind11
   find_package(pybind11 CONFIG REQUIRED)
+  message(STATUS "pybind11 version     ${pybind11_VERSION}")
+  message(STATUS "pybind11 directory   ${pybind11_DIR}")
   set(CPACK_COMPONENT_PYTHON_BINDINGS_DESCRIPTION
     "Contains the python bindings for MGIS")
   set(CPACK_COMPONENT_PYTHON_BINDINGS_DEPENDS mgis)

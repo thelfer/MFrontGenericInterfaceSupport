@@ -4,6 +4,8 @@
 set(MGIS_MODULE_SOURCES)
 list(APPEND MGIS_MODULE_SOURCES 
  mgis-module.cxx
+ Context.cxx
+ VerbosityLevel.cxx
  ThreadPool.cxx)
 if(MGIS_HAVE_TFEL)
   list(APPEND MGIS_MODULE_SOURCES

@@ -83,4 +83,14 @@ foreach(_package ${MGIS_REQUIRED_ADDITIONAL_PACKAGES})
   find_package(${_package} REQUIRED)
 endforeach()
 
+# Whether the python bindings were built and the pybind11 used to build them.
+# Consumers such as MFEM/MGIS can reuse this pybind11 so that they are built
+# against the same version: python types are only interoperable across modules
+# built with the same pybind11 major version.
+set(MGIS_PYTHON_BINDINGS @enable-python-bindings@)
+if(MGIS_PYTHON_BINDINGS)
+  set(MGIS_PYBIND11_VERSION "@pybind11_VERSION@")
+  set(MGIS_PYBIND11_DIR "@pybind11_DIR@")
+endif()
+
 include("${CMAKE_CURRENT_LIST_DIR}/MFrontGenericInterfaceTargets.cmake")

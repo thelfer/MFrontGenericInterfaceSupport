@@ -14,12 +14,16 @@
 
 #include <pybind11/pybind11.h>
 
+void declareContext(pybind11::module_&);
+void declareVerbosityLevel(pybind11::module_&);
 void declareThreadPool(pybind11::module_&);
 #ifdef MGIS_HAVE_TFEL
 void declareDatabase(pybind11::module_&);
 #endif /* MGIS_HAVE_TFEL */
 
 PYBIND11_MODULE(_mgis, m) {
+  declareContext(m);
+  declareVerbosityLevel(m);
   declareThreadPool(m);
 #ifdef MGIS_HAVE_TFEL
   declareDatabase(m);
