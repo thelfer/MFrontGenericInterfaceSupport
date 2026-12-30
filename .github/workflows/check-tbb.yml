@@ -28,21 +28,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         include:
           - os: ubuntu-latest
             jobs_flag: '-j $(nproc)'
             fortran_support: 'ON'
-          - os: macos-latest
-            jobs_flag: '-j $(sysctl -n hw.ncpu)'
-            fortran_support: 'OFF'
 
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
       packages: write
 
-    steps:
+    steps: &steps
     - uses: actions/checkout@v4
     - name: Set up Spack
       uses: spack/setup-spack@v3
@@ -121,9 +118,25 @@ jobs:
       if: ${{ !cancelled() && steps.ccache.outcome == 'success' }}
       uses: ./.github/actions/save-ccache
 
+  build-macos:
+    # skipped by the rerun of skip-macos-without-runner.yml
+    if: ${{ github.run_attempt == 1 || github.triggering_actor != 'github-actions[bot]' }}
+    strategy:
+      matrix:
+        os: [macos-latest]
+        include:
+          - os: macos-latest
+            jobs_flag: '-j $(sysctl -n hw.ncpu)'
+            fortran_support: 'OFF'
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      packages: write
+    steps: *steps
+
   # a single update of the build cache once all the jobs have pushed, only on master
   update_build_cache:
-    needs: build
+    needs: [build, build-macos]
     if: ${{ !cancelled() && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     permissions:
@@ -145,4 +158,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          prune: ${{ needs.build.result == 'success' }}
+          prune: ${{ needs.build.result == 'success' && needs.build-macos.result == 'success' }}
