@@ -59,7 +59,7 @@ jobs:
     - name: Set up Spack
       uses: spack/setup-spack@v3
       with:
-        spack_ref: v1.2.2      # Spack version
+        spack_ref: v1.2.3      # Spack version
         packages_ref: develop  # Spack packages (builtin repository) version
         buildcache: false      # our own build cache is configured below
         color: true            # Force color output (SPACK_COLOR=always)
