@@ -9,10 +9,11 @@
  * prototypes. No function is defined: those material properties are refused
  * before any function is loaded.
  * \date   24/10/2026
- * \copyright Use, modification and distribution are subject
+ * \copyright Copyright (C) 2018-present CEA.
+ * Use, modification and distribution are subject
  * to one of the following licences:
  * - GNU Lesser General Public License (LGPL), Version 3.0. (See accompanying
- *   file LGPL-3.0.txt)
+ *   file LICENCE-GNU-LGPL)
  * - CECILL-C,  Version 1.0 (See accompanying files
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */
