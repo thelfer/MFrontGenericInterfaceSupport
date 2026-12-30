@@ -9,6 +9,7 @@
 
 @ModellingHypotheses{".+"};
 @Epsilon 1.e-16;
+@Theta 0.5;
 
 @Brick StandardElastoViscoPlasticity{
   stress_potential : "Hooke" {young_modulus : 150e9, poisson_ratio : 0.3},
