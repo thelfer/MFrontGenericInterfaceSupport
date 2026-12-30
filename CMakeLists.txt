@@ -385,6 +385,15 @@ if(enable-python-bindings)
   generate_python_stubs()
 endif(enable-python-bindings)
 
+# Licences
+if(MGIS_APPEND_SUFFIX)
+  set(mgis_licences_directory share/doc/mgis-${MGIS_SUFFIX})
+else(MGIS_APPEND_SUFFIX)
+  set(mgis_licences_directory share/doc/mgis)
+endif(MGIS_APPEND_SUFFIX)
+install(FILES LICENCE-GNU-LGPL CeCILL-C_V1-en.txt CeCILL-C_V1-fr.txt
+  DESTINATION ${mgis_licences_directory})
+
 # Packaging
 if(MFrontGenericInterfaceSupportDevelopmentVersion)
   set(CPACK_PACKAGE_VERSION_PATCH "${CMAKE_PROJECT_VERSION_PATCH}-dev")
