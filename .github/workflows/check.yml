@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         build_type: [Release]
         include:
           - os: ubuntu-latest
@@ -26,14 +26,10 @@ jobs:
             fortran_support: 'ON'
             python_support: 'ON'
             julia_support: 'ON'
-          - os: macos-latest
-            jobs_flag: '-j $(sysctl -n hw.ncpu)'
-            fortran_support: 'OFF'
-            python_support: 'OFF'
 
     runs-on: ${{ matrix.os }}
 
-    steps:
+    steps: &steps
     - uses: actions/checkout@v4
     - name: Set up Spack
       uses: spack/setup-spack@v3
@@ -99,3 +95,18 @@ jobs:
       run: |
         spack load tfel
         make -C build check ${{ matrix.jobs_flag }}
+
+  build-macos:
+    # skipped when the run is restarted by skip-macos-without-runner.yml, on master
+    if: ${{ github.run_attempt == 1 || github.triggering_actor != 'github-actions[bot]' }}
+    strategy:
+      matrix:
+        os: [macos-latest]
+        build_type: [Release]
+        include:
+          - os: macos-latest
+            jobs_flag: '-j $(sysctl -n hw.ncpu)'
+            fortran_support: 'OFF'
+            python_support: 'OFF'
+    runs-on: ${{ matrix.os }}
+    steps: *steps
