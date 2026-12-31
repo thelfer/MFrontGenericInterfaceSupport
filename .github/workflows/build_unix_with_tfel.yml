@@ -20,18 +20,15 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
         include:
           - os: ubuntu-latest
             jobs_flag: '-j $(nproc)'
             fortran_support: 'ON'
-          - os: macos-latest
-            jobs_flag: '-j $(sysctl -n hw.ncpu)'
-            fortran_support: 'OFF'
 
     runs-on: ${{ matrix.os }}
 
-    steps:
+    steps: &steps
 
     - name: Checkout TFEL
       uses: actions/checkout@v7
@@ -88,3 +85,16 @@ jobs:
       if: success() || failure() # always run even if the previous step fails
       with:
         report_paths: '**/build/tests/*.xml'
+
+  build-macos:
+    # skipped when the run is restarted by skip-macos-without-runner.yml, on master
+    if: ${{ github.run_attempt == 1 || github.triggering_actor != 'github-actions[bot]' }}
+    strategy:
+      matrix:
+        os: [macos-latest]
+        include:
+          - os: macos-latest
+            jobs_flag: '-j $(sysctl -n hw.ncpu)'
+            fortran_support: 'OFF'
+    runs-on: ${{ matrix.os }}
+    steps: *steps
