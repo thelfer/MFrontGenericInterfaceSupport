@@ -1,9 +1,14 @@
 name: Windows Visual Studio build
 on:
   push:
-    branches: [ master ]
+    branches: [ rliv-3.2 ]
   pull_request:
-    branches: [ master ]
+    branches: [ rliv-3.2 ]
+
+# without cache, a run is long: a new push cancels the one in progress
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)

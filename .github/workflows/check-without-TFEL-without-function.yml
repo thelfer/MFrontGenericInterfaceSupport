@@ -2,9 +2,14 @@ name: CI without TFEL without mgis-function support on Ubuntu
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "rliv-3.2" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "rliv-3.2" ]
+
+# without cache, a run is long: a new push cancels the one in progress
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

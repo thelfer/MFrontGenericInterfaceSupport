@@ -2,9 +2,14 @@ name: CI with TFEL support on Ubuntu on Mac Os
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "rliv-3.2" ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ "rliv-3.2" ]
+
+# without cache, a run is long: a new push cancels the one in progress
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
@@ -32,6 +37,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         repository: thelfer/tfel
+        ref: rliv-5.2
         path: tfel
 
     - name: Checkout MGIS
