@@ -2,11 +2,11 @@
  * \file   tests/RotationMatrixTest.cxx
  * \brief  tests of the size checks and of the copies of rotation matrices
  * \date   20/10/2026
- * \copyright (C) Copyright Thomas Helfer 2018.
+ * \copyright Copyright (C) 2018-present CEA.
  * Use, modification and distribution are subject
  * to one of the following licences:
  * - GNU Lesser General Public License (LGPL), Version 3.0. (See accompanying
- *   file LGPL-3.0.txt)
+ *   file LICENCE-GNU-LGPL)
  * - CECILL-C,  Version 1.0 (See accompanying files
  *   CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
  */

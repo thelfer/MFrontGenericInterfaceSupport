@@ -141,10 +141,11 @@
  * - [Version 1.1](https://thelfer.github.io/mgis/web/release-notes-1.1.html)
  * - [Version 1.0.2](https://thelfer.github.io/mgis/web/release-notes-1.0.2.html)
  *
- * # License
+ * # Licences
  *
- * `MGIS` is published under either the `LGPL` v3 licence or the `CeCILL-C`
- * licence.
+ * `MGIS` is released under either the GNU LGPL v3 or the CeCILL-C licence.
+ *
+ * Copyright (C) 2018-present CEA.
  *
  * # Acknowledgement
  * 

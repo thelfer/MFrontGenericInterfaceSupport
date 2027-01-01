@@ -118,6 +118,14 @@ The following branches are available:
   project. Note that this branch is **not** compatible with
   `TFEL-3.2.0`.
 
+# Licences
+
+`MGIS` is released under either the [GNU LGPL v3](LICENCE-GNU-LGPL) or
+the CeCILL-C licence ([English](CeCILL-C_V1-en.txt),
+[French](CeCILL-C_V1-fr.txt)).
+
+Copyright (C) 2018-present CEA.
+
 # Acknowledgement
 
 This project uses code extracted from the following projects:

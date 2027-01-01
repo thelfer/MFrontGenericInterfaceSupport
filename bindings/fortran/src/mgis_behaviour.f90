@@ -1,3 +1,13 @@
+!> \file   bindings/fortran/src/mgis_behaviour.f90
+!> \brief  bindings of the `mgis::behaviour` namespace
+!> \copyright Copyright (C) 2018-present CEA.
+!  Use, modification and distribution are subject
+!  to one of the following licences:
+!  - GNU Lesser General Public License (LGPL), Version 3.0. (See accompanying
+!    file LICENCE-GNU-LGPL)
+!  - CECILL-C,  Version 1.0 (See accompanying files
+!    CeCILL-C_V1-en.txt and CeCILL-C_V1-fr.txt).
+
 module mgis_behaviour
   use, intrinsic :: iso_c_binding, only: c_ptr, c_null_ptr
   enum, bind(C)

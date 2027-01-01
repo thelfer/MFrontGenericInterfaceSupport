@@ -385,11 +385,21 @@ if(enable-python-bindings)
   generate_python_stubs()
 endif(enable-python-bindings)
 
+# Licences
+if(MGIS_APPEND_SUFFIX)
+  set(mgis_licences_directory share/doc/mgis-${MGIS_SUFFIX})
+else(MGIS_APPEND_SUFFIX)
+  set(mgis_licences_directory share/doc/mgis)
+endif(MGIS_APPEND_SUFFIX)
+install(FILES LICENCE-GNU-LGPL docs/licences/LICENCE-GNU-GPL
+  CeCILL-C_V1-en.txt CeCILL-C_V1-fr.txt
+  DESTINATION ${mgis_licences_directory})
+
 # Packaging
 if(MFrontGenericInterfaceSupportDevelopmentVersion)
   set(CPACK_PACKAGE_VERSION_PATCH "${CMAKE_PROJECT_VERSION_PATCH}-dev")
 endif()
-set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LGPL-3.0.txt")
+set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENCE-GNU-LGPL")
 set(CPACK_VERBATIM_VARIABLES YES)
 if(NOT CPACK_SOURCE_GENERATOR)
   set(CPACK_SOURCE_GENERATOR "TGZ")
