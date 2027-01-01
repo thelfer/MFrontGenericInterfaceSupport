@@ -52,5 +52,6 @@ test_python_bindings(ExternalStateVariableTest)
 test_python_bindings(InitializeFunctionTest)
 test_python_bindings(PostProcessingTest)
 test_python_bindings(ComputeSpeedOfSoundTest)
+test_python_bindings(InitialEstimateTest)
 test_python_bindings(ArgumentsCheckTest)
 

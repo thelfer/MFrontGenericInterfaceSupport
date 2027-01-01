@@ -60,7 +60,11 @@ typedef enum {
   MGIS_BV_INTEGRATION_WITH_SPEED_OF_SOUND = 1
 } mgis_bv_SpeedOfSoundFlag;
 
-
+//! integration options initial estimate flag
+typedef enum {
+  MGIS_BV_INTEGRATION_WITHOUT_FINAL_STATE_AS_INITIAL_ESTIMATE = 0,
+  MGIS_BV_INTEGRATION_WITH_FINAL_STATE_AS_INITIAL_ESTIMATE = 1
+} mgis_bv_InitialEstimateFlag;
 
 /*!
  * \brief allocate a new
@@ -88,6 +92,18 @@ MGIS_C_EXPORT mgis_status
 mgis_bv_behaviour_integration_options_set_speed_of_sound_flag(
     mgis_bv_BehaviourIntegrationOptions* const,
     const mgis_bv_SpeedOfSoundFlag);
+/*!
+ * \brief set if the state variables at the end of the time step contain an
+ * estimate of their values from which the behaviour can start the resolution of
+ * its implicit system. If this function is not called, this estimate is only
+ * used if the states are handled by a material data manager.
+ * \param[in] o: behaviour integration options
+ * \param[in] f: flag
+ */
+MGIS_C_EXPORT mgis_status
+mgis_bv_behaviour_integration_options_set_initial_estimate_flag(
+    mgis_bv_BehaviourIntegrationOptions* const,
+    const mgis_bv_InitialEstimateFlag);
 /*!
  * \brief free the ressources associated with a
  * `mgis_bv_BehaviourIntegrationOptions` object
@@ -122,6 +138,23 @@ mgis_bv_integrate_debug(int* const,
  * -  0: integration succeeded but results are unreliable
  * -  1: integration succeeded and results are reliable
  *
+ * \param[out] r: result
+ * \param[in,out] d: behaviour data
+ * \param[in] b: behaviour
+ * \param[in] o: behaviour integration options
+ */
+MGIS_C_EXPORT mgis_status mgis_bv_integrate_with_options(
+    int* const,
+    mgis_bv_BehaviourDataView* const,
+    const mgis_bv_Behaviour* const,
+    const mgis_bv_BehaviourIntegrationOptions* const);
+/*!
+ * \brief integrate the behaviour. The returned value has the following
+ * meaning:
+ * - -1: integration failed
+ * -  0: integration succeeded but results are unreliable
+ * -  1: integration succeeded and results are reliable
+ *
  * \note this version internally creates a view of the data and calls
  * `mgis_bv_integrate`
  * \note this function has been introduced mostly for bindings to
@@ -137,6 +170,19 @@ MGIS_C_EXPORT mgis_status mgis_bv_integrate_2(int* const,
 //! \brief debugging version
 MGIS_C_EXPORT mgis_status mgis_bv_integrate_debug_2(
     int* const, mgis_bv_BehaviourData* const, const mgis_bv_Behaviour* const);
+/*!
+ * \brief integrate the behaviour, as `mgis_bv_integrate_with_options`
+ * \note this version internally creates a view of the data
+ * \param[out] r: result
+ * \param[in,out] d: behaviour data
+ * \param[in] b: behaviour
+ * \param[in] o: behaviour integration options
+ */
+MGIS_C_EXPORT mgis_status mgis_bv_integrate_with_options_2(
+    int* const,
+    mgis_bv_BehaviourData* const,
+    const mgis_bv_Behaviour* const,
+    const mgis_bv_BehaviourIntegrationOptions* const);
 /*!
  * \brief integrate the behaviour for a range of integration points. The
  * returned value has the following meaning:

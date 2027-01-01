@@ -813,6 +813,15 @@ MGIS_C_EXPORT mgis_status mgis_bv_behaviour_computes_stored_energy(
 MGIS_C_EXPORT mgis_status mgis_bv_behaviour_computes_dissipated_energy(
     int* const, const mgis_bv_Behaviour* const);
 /*!
+ * \brief return if the resolution of the implicit system by the behaviour can
+ * start from the state variables at the end of the time step
+ * \param[out] v: returned value
+ * \param[in] b: behaviour
+ */
+MGIS_C_EXPORT mgis_status
+mgis_bv_behaviour_uses_final_state_as_initial_estimate(
+    int* const, const mgis_bv_Behaviour* const);
+/*!
  * \brief return the number of initialize functions
  * \param[out] c: number of the initialize functions
  * \param[in] b: behaviour

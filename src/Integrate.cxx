@@ -45,12 +45,28 @@ namespace mgis::behaviour::internals {
     }
   }  // end of allocate
 
+  /*!
+   * \return the value of the first component of `K` describing the operation to
+   * be performed
+   * \param[in] b: behaviour
+   * \param[in] opts: description of the operation to be performed
+   * \param[in] use_final_state: boolean stating if the behaviour starts from
+   * the state variables at the end of the time step when the options do not
+   * state it
+   */
   static mgis::real encodeBehaviourIntegrationOptions(
-      const BehaviourIntegrationOptions& opts) {
+      const Behaviour& b,
+      const BehaviourIntegrationOptions& opts,
+      const bool use_final_state) {
+    auto Ke = static_cast<mgis::real>(static_cast<int>(opts.integration_type));
     if (opts.compute_speed_of_sound) {
-      return 100 + static_cast<int>(opts.integration_type);
+      Ke += 100;
     }
-    return static_cast<int>(opts.integration_type);
+    if ((b.usesFinalStateAsInitialEstimate) &&
+        (opts.use_final_state_as_initial_estimate.value_or(use_final_state))) {
+      Ke += 1000;
+    }
+    return Ke;
   }  // end of encodeBehaviourIntegrationOptions
 
   //! \brief a simple alias
@@ -401,7 +417,7 @@ namespace mgis::behaviour::internals {
     auto r = BehaviourIntegrationResult{};
     r.time_step_increase_factor = m.rdt;
     const auto rdt0 = m.rdt;
-    const real Ke = encodeBehaviourIntegrationOptions(opts);
+    const real Ke = encodeBehaviourIntegrationOptions(m.b, opts, true);
     real bopts[Behaviour::nopts + 1];  // option passed to the behaviour
     for (auto i = b; i != e; ++i) {
       internals::evaluate(ws, behaviour_evaluators, i);
@@ -452,7 +468,7 @@ namespace mgis::behaviour::internals {
     auto r = BehaviourIntegrationResult{};
     r.time_step_increase_factor = m.rdt;
     const auto rdt0 = m.rdt;
-    const real Ke = encodeBehaviourIntegrationOptions(opts);
+    const real Ke = encodeBehaviourIntegrationOptions(m.b, opts, true);
     real bopts[Behaviour::nopts + 1];  // option passed to the behaviour
     for (auto i = b; i != e; ++i) {
       internals::evaluate(ws, behaviour_evaluators, i);
@@ -989,6 +1005,13 @@ namespace mgis::behaviour {
               src.external_state_variables + s.external_state_variables.size(),
               s.external_state_variables.begin());
   }  // end of copy
+
+  int integrate(BehaviourDataView& d,
+                const Behaviour& b,
+                const BehaviourIntegrationOptions& opts) {
+    d.K[0] = internals::encodeBehaviourIntegrationOptions(b, opts, false);
+    return integrate(d, b);
+  }  // end of integrate
 
   int integrate_debug(BehaviourDataView& d, const Behaviour& b) {
     const auto& a = debug::getDefaultBehaviourIntegrationFailureAnalyser();

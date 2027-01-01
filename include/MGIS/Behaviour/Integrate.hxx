@@ -19,6 +19,7 @@
 #include <limits>
 #include <thread>
 #include <vector>
+#include <optional>
 #include "MGIS/Config.hxx"
 #include "MGIS/Behaviour/BehaviourDataView.hxx"
 
@@ -76,6 +77,19 @@ namespace mgis::behaviour {
         IntegrationType::INTEGRATION_CONSISTENT_TANGENT_OPERATOR;
     //! \brief if true, the speed of sound shall be computed
     bool compute_speed_of_sound = false;
+    /*!
+     * \brief if true, the state variables at the end of the time step contain
+     * an estimate of their values, such as the ones computed at the previous
+     * iteration of the calling solver, from which the behaviour can start the
+     * resolution of its implicit system.
+     *
+     * If this option is not defined, this estimate is used if the states are
+     * handled by a `MaterialDataManager`, and is not used otherwise.
+     *
+     * This option has no effect if the behaviour does not support it (see
+     * `BehaviourDescription::usesFinalStateAsInitialEstimate`).
+     */
+    std::optional<bool> use_final_state_as_initial_estimate;
   };  // end of BehaviourIntegrationOptions
 
   /*!
@@ -265,12 +279,22 @@ namespace mgis::behaviour {
    * \note: the type of integration to be performed, must be
    * explicitely set in d.K[0], as follows (see the `IntegrationType` enum).
    *
-   * If d.K[0] is greater than 50, the speed of sound must be computed.
+   * If d.K[0] is greater than 500, the state variables at the end of the time
+   * step contain an estimate of their values from which the resolution of the
+   * implicit system can start. This value must only be used if the
+   * `usesFinalStateAsInitialEstimate` member of the behaviour is true.
+   *
+   * Let K0 be equal to:
+   *
+   * - d.K[0] - 1000 if d.K[0] is greater than 500
+   * - d.K[0] otherwise.
+   *
+   * If K0 is greater than 50, the speed of sound must be computed.
    *
    * Let Ke be equal to:
    *
-   * - d.K[0] - 100 if d.K[0] is greater than 50
-   * - d.K[0] otherwise.
+   * - K0 - 100 if K0 is greater than 50
+   * - K0 otherwise.
    *
    * If Ke is negative, only the prediction operator is computed and
    * no behaviour integration is performed.
@@ -295,6 +319,23 @@ namespace mgis::behaviour {
    *   must be computed.
    */
   int integrate(BehaviourDataView&, const Behaviour&);
+  /*!
+   * \brief integrate the behaviour.
+   *
+   * The returned value has the following meaning:
+   * - -1: integration failed
+   * -  0: integration succeeded but results are unreliable
+   * -  1: integration succeeded and results are reliable
+   *
+   * \param[in,out] d: behaviour data
+   * \param[in] b: behaviour
+   * \param[in] opts: description of the operation to be performed
+   *
+   * \note d.K[0] is set by this function from the given options
+   */
+  MGIS_EXPORT int integrate(BehaviourDataView&,
+                            const Behaviour&,
+                            const BehaviourIntegrationOptions&);
   /*!
    * \brief integrate the behaviour. In case of integration failure, the
    * default analyser is called (a Markdown report is written).

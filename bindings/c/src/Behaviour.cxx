@@ -1263,6 +1263,15 @@ mgis_status mgis_bv_behaviour_computes_dissipated_energy(
   return mgis_report_success();
 }  // end of mgis_bv_behaviour_computes_dissipated_energy
 
+mgis_status mgis_bv_behaviour_uses_final_state_as_initial_estimate(
+    int* const v, const mgis_bv_Behaviour* const b) {
+  if ((b == nullptr) || (v == nullptr)) {
+    return mgis_report_failure("invalid argument");
+  }
+  *v = static_cast<int>(b->usesFinalStateAsInitialEstimate);
+  return mgis_report_success();
+}  // end of mgis_bv_behaviour_uses_final_state_as_initial_estimate
+
 namespace c_internals {
 
   static const mgis::behaviour::BehaviourInitializeFunction&

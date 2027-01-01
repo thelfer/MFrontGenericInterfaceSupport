@@ -69,6 +69,10 @@ module mgis_behaviour
      enumerator :: INTEGRATION_WITH_SPEED_OF_SOUND = 1
   end enum
   enum, bind(C)
+     enumerator :: INTEGRATION_WITHOUT_FINAL_STATE_AS_INITIAL_ESTIMATE = 0
+     enumerator :: INTEGRATION_WITH_FINAL_STATE_AS_INITIAL_ESTIMATE = 1
+  end enum
+  enum, bind(C)
      enumerator :: CAUCHY = 0
      enumerator :: PK2 = 1
      enumerator :: PK1 = 2
@@ -1721,6 +1725,37 @@ contains
        v = .FALSE.     
     end if
   end function behaviour_computes_dissipated_energy
+  !
+  function behaviour_uses_final_state_as_initial_estimate(v, b) result(s)
+    use, intrinsic :: iso_c_binding, only: c_int
+    use mgis, only: mgis_status, MGIS_SUCCESS
+    implicit none
+    interface
+       function behaviour_uses_final_state_wrapper(v, b) &
+            bind(c,name='mgis_bv_behaviour_uses_final_state_as_initial_estimate') &
+            result(s)
+         use, intrinsic :: iso_c_binding, only: c_ptr, c_int
+         use mgis, only: mgis_status
+         integer(kind=c_int), intent(out) :: v
+         type(c_ptr), intent(in), value :: b
+         type(mgis_status) :: s
+       end function behaviour_uses_final_state_wrapper
+    end interface
+    logical, intent(out) :: v
+    type(Behaviour), intent(in) :: b
+    type(mgis_status) :: s
+    integer(kind=c_int) :: vc
+    s = behaviour_uses_final_state_wrapper(vc, b%ptr)
+    if( s % exit_status .eq. MGIS_SUCCESS) then
+       if (vc .eq. 1) then
+          v = .TRUE.
+       else
+          v = .FALSE.
+       end if
+    else
+       v = .FALSE.
+    end if
+  end function behaviour_uses_final_state_as_initial_estimate
   !
   function behaviour_has_bounds(r, b, n) result(s)
     use, intrinsic :: iso_c_binding, only: c_int
@@ -3660,6 +3695,29 @@ contains
    s = bin_opts_set_speed_of_sound_flag_wrapper(o%ptr,ss)
   end function behaviour_integration_options_set_speed_of_sound_flag
   !
+  function behaviour_integration_options_set_initial_estimate_flag(o, f) result(s)
+   use, intrinsic :: iso_c_binding, only: c_int
+   use mgis_fortran_utilities
+   use mgis, only: mgis_status, report_failure
+   implicit none
+   interface
+      function bin_opts_set_initial_estimate_flag_wrapper(o, f) &
+           bind(c,name = 'mgis_bv_behaviour_integration_options_set_initial_estimate_flag') &
+           result(r)
+        use, intrinsic :: iso_c_binding, only: c_ptr, c_int
+        use mgis, only: mgis_status
+        implicit none
+        type(c_ptr), intent(in), value :: o
+        integer(kind=c_int), intent(in),value :: f
+        type(mgis_status) :: r
+      end function bin_opts_set_initial_estimate_flag_wrapper
+   end interface
+   type(BehaviourIntegrationOptions), intent(in) :: o
+   integer(kind=c_int), intent(in) :: f
+   type(mgis_status) :: s
+   s = bin_opts_set_initial_estimate_flag_wrapper(o%ptr,f)
+  end function behaviour_integration_options_set_initial_estimate_flag
+  !
   function behaviour_integration_options_set_integration_type(o, ss) result(s)
    use, intrinsic :: iso_c_binding, only: c_int
    use mgis_fortran_utilities
@@ -5068,6 +5126,30 @@ contains
     type(mgis_status) :: s
     s = integrate_wrapper(r, d%ptr, b%ptr)
   end function integrate
+  ! integrate_with_options
+  function integrate_with_options(r, d, b, o) result(s)
+    use mgis, only: mgis_status
+    implicit none
+    interface
+       function integrate_with_options_wrapper(r, d, b, o) &
+            bind(c,name = 'mgis_bv_integrate_with_options_2') result(s)
+         use, intrinsic :: iso_c_binding, only: c_ptr, c_int
+         use mgis, only: mgis_status
+         implicit none
+         integer(kind=c_int), intent(out) :: r
+         type(c_ptr), intent(in),value :: d
+         type(c_ptr), intent(in),value :: b
+         type(c_ptr), intent(in),value :: o
+         type(mgis_status) :: s
+       end function integrate_with_options_wrapper
+    end interface
+    integer, intent(out) :: r
+    type(BehaviourData), intent(in) :: d
+    type(Behaviour),     intent(in) :: b
+    type(BehaviourIntegrationOptions), intent(in) :: o
+    type(mgis_status) :: s
+    s = integrate_with_options_wrapper(r, d%ptr, b%ptr, o%ptr)
+  end function integrate_with_options
   ! integrate_debug
   function integrate_debug(r, d, b) result(s)
     use mgis, only: mgis_status
