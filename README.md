@@ -81,15 +81,21 @@ The following bindings are under consideration:
 - Version `3.0.1` is meant to be built against `TFEL` 5.0.1
 - Version `3.0` is meant to be built against `TFEL` 5.0
 - Version `2.2.3` is meant to be built against `TFEL` 4.2.6
+- Version `2.2.2` is meant to be built against `TFEL` 4.2.4
 - Version `2.2.1` is meant to be built against `TFEL` 4.2.3
 - Version `2.2` is meant to be built against `TFEL` 4.2
 - Version `2.1.2` is meant to be built against `TFEL` 4.1.7
+- Version `2.1.1` is meant to be built against `TFEL` 4.1.5
 - Version `2.1` is meant to be built against `TFEL` 4.1
 - Version `2.0.2` is meant to be built against `TFEL` 4.0.8
+- Version `2.0.1` is meant to be built against `TFEL` 4.0.6
 - Version `2.0` is meant to be built against `TFEL` 4.0
+- Version `1.2.3` is meant to be built against `TFEL` 3.4.9
 - Version `1.2.2` is meant to be built against `TFEL` 3.4.3
 - Version `1.2.1` is meant to be built against `TFEL` 3.4.1
 - Version `1.2` is meant to be built against `TFEL` 3.4.0
+- Version `1.1.2` is meant to be built against `TFEL` 3.3.8
+- Version `1.1.1` is meant to be built against `TFEL` 3.3.0
 - Version `1.1` is meant to be built against `TFEL` 3.3.0
 - Version `1.0.1` is meant to be built against `TFEL` 3.2.1
 - Version `1.0` is meant to be built against `TFEL` 3.2.0
@@ -97,26 +103,26 @@ The following bindings are under consideration:
 The following branches are available:
 
 - The `master` branch follows the evolution of the `master` branch of
-  the `TFEL` project
+  the `TFEL` project and is meant to be built against it.
 - The `rliv-3.2` branch follows the evolution of the 5.2.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-5.2` branch of `TFEL`.
 - The `rliv-3.1` branch follows the evolution of the 5.1.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-5.1` branch of `TFEL`.
 - The `rliv-3.0` branch follows the evolution of the 5.0.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-5.0` branch of `TFEL`.
 - The `rliv-2.2` branch follows the evolution of the 4.2.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-4.2` branch of `TFEL`.
 - The `rliv-2.1` branch follows the evolution of the 4.1.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-4.1` branch of `TFEL`.
 - The `rliv-2.0` branch follows the evolution of the 4.0.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-4.0` branch of `TFEL`.
 - The `rliv-1.2` branch follows the evolution of the 3.4.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-3.4` branch of `TFEL`.
 - The `rliv-1.1` branch follows the evolution of the 3.3.x series of the `TFEL`
-  project.
+  project and is meant to be built against the `rliv-3.3` branch of `TFEL`.
 - The `rliv-1.0` branch follows the evolution of the 3.2.x series of the `TFEL`
-  project. Note that this branch is **not** compatible with
-  `TFEL-3.2.0`.
+  project and is meant to be built against the `rliv-3.2` branch of `TFEL`. Note
+  that this branch is **not** compatible with `TFEL-3.2.0`.
 
 # Licences
 
