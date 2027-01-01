@@ -50,12 +50,20 @@ struct mgis_bv_BehaviourDataView {
    * On input, the first element of K (K[0]) must contain the type of type
    * of computation to be performed.
    *
-   * If K[0] is greater than 50, the speed of sound is computed.
+   * If K[0] is greater than 500, the state variables at the end of the time
+   * step contain an estimate of their values (see the `integrate` function).
+   *
+   * Let K0 be equal to:
+   *
+   * - K[0] - 1000 if K[0] is greater than 500
+   * - K[0] otherwise.
+   *
+   * If K0 is greater than 50, the speed of sound is computed.
    *
    * Let Ke be equal to:
    *
-   * - K[0] - 100 if K[0] is greater than 50
-   * - K[0] otherwise.
+   * - K0 - 100 if K0 is greater than 50
+   * - K0 otherwise.
    *
    * If Ke is negative, only the prediction operator is computed and
    * no behaviour integration is performed.

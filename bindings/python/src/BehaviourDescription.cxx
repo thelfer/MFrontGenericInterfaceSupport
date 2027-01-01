@@ -230,6 +230,11 @@ void declareBehaviourDescription(pybind11::module_ &m) {
           "computesDissipatedEnergy",
           &BehaviourDescription::computesDissipatedEnergy,
           "a boolean stating if the behaviour computes the dissipated energy")
+      .def_readonly("usesFinalStateAsInitialEstimate",
+                    &BehaviourDescription::usesFinalStateAsInitialEstimate,
+                    "a boolean stating if the resolution of the implicit "
+                    "system can start from the state variables at the end of "
+                    "the time step")
       .def("getBehaviourType", &BehaviourDescription_getType,
            "return the type of the behaviour")
       .def_readonly("kinematic", &BehaviourDescription::kinematic,

@@ -347,6 +347,8 @@ namespace mgis::behaviour {
     }
     d.computesStoredEnergy = lm.computesStoredEnergy(l, b, h);
     d.computesDissipatedEnergy = lm.computesDissipatedEnergy(l, b, h);
+    d.usesFinalStateAsInitialEstimate =
+        lm.usesFinalStateAsInitialEstimate(l, b, h);
     //! parameters
     const auto pn = lm.getParametersNames(l, b, h);
     const auto pt = lm.getParametersTypes(l, b, h);

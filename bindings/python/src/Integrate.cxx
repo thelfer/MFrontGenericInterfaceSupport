@@ -68,6 +68,15 @@ static int integrateBehaviourData1(mgis::behaviour::BehaviourData& d,
   return s;
 }  // end of integrateBehaviourData
 
+static int integrateBehaviourData2(
+    mgis::behaviour::BehaviourData& d,
+    const mgis::behaviour::Behaviour& b,
+    const mgis::behaviour::BehaviourIntegrationOptions& o) {
+  checkBehaviourDataLayout(d, b);
+  auto v = mgis::behaviour::make_view(d);
+  return mgis::behaviour::integrate(v, b, o);
+}  // end of integrateBehaviourData2
+
 static int integrateDebugBehaviourData1(mgis::behaviour::BehaviourData& d,
                                         const mgis::behaviour::Behaviour& b) {
   checkBehaviourDataLayout(d, b);
@@ -92,6 +101,14 @@ static int integrateBehaviourDataView(mgis::python::BehaviourDataView& v,
   checkBehaviourDataLayout(v, b);
   return mgis::behaviour::integrate(v, b);
 }  // end of integrateBehaviourDataView
+
+static int integrateBehaviourDataView2(
+    mgis::python::BehaviourDataView& v,
+    const mgis::behaviour::Behaviour& b,
+    const mgis::behaviour::BehaviourIntegrationOptions& o) {
+  checkBehaviourDataLayout(v, b);
+  return mgis::behaviour::integrate(v, b, o);
+}  // end of integrateBehaviourDataView2
 
 static int integrateDebugBehaviourDataView(
     mgis::python::BehaviourDataView& v, const mgis::behaviour::Behaviour& b) {
@@ -276,7 +293,10 @@ void declareIntegrate(pybind11::module_& m) {
       .def_readwrite("integration_type",
                      &BehaviourIntegrationOptions::integration_type)
       .def_readwrite("compute_speed_of_sound",
-                     &BehaviourIntegrationOptions::compute_speed_of_sound);
+                     &BehaviourIntegrationOptions::compute_speed_of_sound)
+      .def_readwrite(
+          "use_final_state_as_initial_estimate",
+          &BehaviourIntegrationOptions::use_final_state_as_initial_estimate);
 
   pybind11::class_<BehaviourIntegrationResult>(m, "BehaviourIntegrationResult")
       .def_readonly("exit_status", &BehaviourIntegrationResult::exit_status,
@@ -367,6 +387,10 @@ void declareIntegrate(pybind11::module_& m) {
 
   m.def("integrate", &integrateBehaviourData1, "data"_a, "behaviour"_a);
   m.def("integrate", &integrateBehaviourDataView, "view"_a, "behaviour"_a);
+  m.def("integrate", &integrateBehaviourData2, "data"_a, "behaviour"_a,
+        "options"_a);
+  m.def("integrate", &integrateBehaviourDataView2, "view"_a, "behaviour"_a,
+        "options"_a);
   m.def("integrate", integrate_ptr2, "manager"_a, "integration_type"_a, "dt"_a,
         "begin"_a, "end"_a);
   m.def("integrate", integrate_ptr3, "thread_pool"_a, "manager"_a,

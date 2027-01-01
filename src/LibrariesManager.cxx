@@ -820,6 +820,14 @@ namespace mgis {
     return bv == 1 ? true : false;
   }  // end of computesDissipatedEnergy
 
+  bool LibrariesManager::usesFinalStateAsInitialEstimate(const std::string& l,
+                                                         const std::string& b,
+                                                         const Hypothesis h) {
+    const auto s = b + "_" + toString(h) + "_usesFinalStateAsInitialEstimate";
+    return (this->contains(l, s)) &&
+           (*(this->extract<unsigned short>(l, s)) == 1);
+  }  // end of usesFinalStateAsInitialEstimate
+
   bool LibrariesManager::requiresThermalExpansionCoefficientTensor(
       const std::string &l, const std::string &b, const Hypothesis h) {
     const auto sn = "_requiresThermalExpansionCoefficientTensor";

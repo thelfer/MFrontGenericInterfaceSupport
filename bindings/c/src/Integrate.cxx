@@ -160,6 +160,22 @@ mgis_status mgis_bv_behaviour_integration_options_set_speed_of_sound_flag(
   return mgis_report_success();
 }  // end of mgis_bv_behaviour_integration_options_set_speed_of_sound_flag
 
+mgis_status mgis_bv_behaviour_integration_options_set_initial_estimate_flag(
+    mgis_bv_BehaviourIntegrationOptions* const o,
+    const mgis_bv_InitialEstimateFlag f) {
+  if (o == nullptr) {
+    return mgis_report_failure("invalid argument");
+  }
+  if (f == MGIS_BV_INTEGRATION_WITHOUT_FINAL_STATE_AS_INITIAL_ESTIMATE) {
+    o->use_final_state_as_initial_estimate = false;
+  } else if (f == MGIS_BV_INTEGRATION_WITH_FINAL_STATE_AS_INITIAL_ESTIMATE) {
+    o->use_final_state_as_initial_estimate = true;
+  } else {
+    return mgis_report_failure("invalid initial estimate flag");
+  }
+  return mgis_report_success();
+}  // end of mgis_bv_behaviour_integration_options_set_initial_estimate_flag
+
 mgis_status mgis_bv_free_behaviour_integration_options(
     mgis_bv_BehaviourIntegrationOptions** o) {
   try {
@@ -184,6 +200,21 @@ mgis_status mgis_bv_integrate(int* const r,
   }
   return mgis_report_success();
 }  // end of mgis_bv_integrate
+
+mgis_status mgis_bv_integrate_with_options(
+    int* const r,
+    mgis_bv_BehaviourDataView* const d,
+    const mgis_bv_Behaviour* const b,
+    const mgis_bv_BehaviourIntegrationOptions* const o) {
+  if ((r == nullptr) || (d == nullptr) || (b == nullptr) || (o == nullptr)) {
+    return mgis_report_failure("invalid argument");
+  }
+  *r = mgis::behaviour::integrate(*d, *b, *o);
+  if ((*r != 1) && (*r != 0)) {
+    return mgis_report_failure("behaviour integration failed");
+  }
+  return mgis_report_success();
+}  // end of mgis_bv_integrate_with_options
 
 mgis_status mgis_bv_integrate_debug(int* const r,
                                     mgis_bv_BehaviourDataView* const d,
@@ -223,6 +254,19 @@ mgis_status mgis_bv_integrate_debug_2(int* const r,
   auto v = mgis::behaviour::make_view(*d);
   return addErrorMessage(mgis_bv_integrate_debug(r, &v, b), *d);
 }  // end of mgis_bv_integrate_debug_2
+
+mgis_status mgis_bv_integrate_with_options_2(
+    int* const r,
+    mgis_bv_BehaviourData* const d,
+    const mgis_bv_Behaviour* const b,
+    const mgis_bv_BehaviourIntegrationOptions* const o) {
+  if (d == nullptr) {
+    return mgis_report_failure("invalid argument");
+  }
+  clearErrorMessage(*d);
+  auto v = mgis::behaviour::make_view(*d);
+  return addErrorMessage(mgis_bv_integrate_with_options(r, &v, b, o), *d);
+}  // end of mgis_bv_integrate_with_options_2
 
 mgis_status mgis_bv_integrate_material_data_manager(
     int* const r,

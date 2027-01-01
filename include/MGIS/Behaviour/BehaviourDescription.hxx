@@ -106,6 +106,12 @@ namespace mgis::behaviour {
      * energy depends on the behaviour considered.
      */
     bool computesDissipatedEnergy;
+    /*!
+     * \brief this boolean is true if the resolution of the implicit system by
+     * the behaviour can start from the state variables at the end of the time
+     * step.
+     */
+    bool usesFinalStateAsInitialEstimate = false;
     //! \brief destructor
     ~BehaviourDescription();
 
